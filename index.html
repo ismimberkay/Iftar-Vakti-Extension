@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yeni Sekme</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0d1b2a;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "San Francisco", Roboto, Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      position: relative;
+    }
+
+    /* ── Top-right selectors ── */
+    .selectors {
+      position: absolute;
+      top: 28px;
+      right: 36px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .selector-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .selector-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.55);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .selector-group select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 36px 8px 14px;
+      cursor: pointer;
+      outline: none;
+      transition: background-color 0.2s, border-color 0.2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .selector-group select:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .selector-group select:focus {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .selector-group select option {
+      background-color: #0d1b2a;
+      color: #ffffff;
+    }
+
+    /* ── Main Countdown ── */
+    .countdown-container {
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #countdown {
+      font-size: clamp(80px, 15vw, 200px);
+      font-weight: 700;
+      letter-spacing: 4px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 60px rgba(255, 255, 255, 0.08);
+    }
+
+    #label {
+      font-size: clamp(16px, 2.5vw, 28px);
+      font-weight: 700;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-top: 16px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ── Prayer Times Table ── */
+    .prayer-times {
+      margin-top: 36px;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .prayer-time-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 22px;
+      position: relative;
+      cursor: default;
+    }
+
+    .prayer-time-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 50%;
+      width: 1px;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .prayer-time-item .time-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 2px;
+    }
+
+    .prayer-time-item .time-sublabel {
+      font-size: 9px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      text-transform: none;
+    }
+
+    .prayer-time-item .time-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-time-item.active .time-label {
+      color: rgba(255, 200, 80, 0.8);
+    }
+
+    .prayer-time-item.active .time-sublabel {
+      color: rgba(255, 200, 80, 0.5);
+    }
+
+    .prayer-time-item.active .time-value {
+      color: #ffc850;
+    }
+
+    /* Tooltip */
+    .prayer-time-item .tooltip {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(20, 30, 48, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 10;
+      line-height: 1.5;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .prayer-time-item .tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(20, 30, 48, 0.95);
+    }
+
+    .prayer-time-item:hover .tooltip {
+      opacity: 1;
+    }
+
+    /* ── Calendar Description ── */
+    #calendar-description {
+      position: absolute;
+      bottom: 60px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.4);
+      max-width: 600px;
+      text-align: center;
+      line-height: 1.5;
+      padding: 0 20px;
+    }
+
+    /* ── Subtle date info at bottom ── */
+    #date-info {
+      position: absolute;
+      bottom: 24px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.25);
+      letter-spacing: 1px;
+    }
+
+    /* ── Error State ── */
+    #error {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    #error .error-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    #error .error-message {
+      font-size: 18px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    #error .retry-btn {
+      margin-top: 20px;
+      padding: 10px 28px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    #error .retry-btn:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ── Loading ── */
+    .loading #countdown {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+    }
+  </style>
+</head>
+
+<body class="loading">
+
+  <!-- Selectors -->
+  <div class="selectors">
+    <div class="selector-group">
+      <label for="calendar">Takvim</label>
+      <select id="calendar">
+        <option value="diyanet">Diyanet</option>
+        <option value="suleymaniye">Süleymaniye</option>
+      </select>
+    </div>
+    <div class="selector-group">
+      <label for="city">Şehir</label>
+      <select id="city">
+        <option value="Adana">Adana</option>
+        <option value="Tokat">Tokat</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown-container">
+    <div id="countdown">--:--:--</div>
+    <div id="label">YÜKLENİYOR...</div>
+
+    <!-- Prayer Times -->
+    <div class="prayer-times" id="prayer-times"></div>
+  </div>
+
+  <!-- Error -->
+  <div id="error">
+    <div class="error-icon">⚠️</div>
+    <div class="error-message" id="error-message">Namaz vakitleri yüklenirken bir hata oluştu.</div>
+    <button class="retry-btn" id="retry-btn">Tekrar Dene</button>
+  </div>
+
+  <!-- Calendar Description -->
+  <div id="calendar-description"></div>
+
+  <!-- Date Info -->
+  <div id="date-info"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
