@@ -1,0 +1,181 @@
+.settings-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 27, 42, 0.92);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.settings-overlay[hidden],
+.modal-backdrop[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.settings-panel {
+  background: #1a2d42;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.settings-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 0;
+}
+
+.settings-section h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.settings-panel input,
+.settings-panel select,
+.settings-panel button {
+  background: #0d1b2a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.settings-panel button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.manual-month-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.manual-month-table th,
+.manual-month-table td {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 4px;
+  text-align: center;
+}
+
+.table-time-input {
+  width: 58px;
+  text-align: center;
+}
+
+.cell-packaged {
+  color: #888888 !important;
+  font-style: italic;
+}
+
+.cell-manual {
+  color: #ffffff !important;
+  font-style: normal;
+}
+
+.preview-box {
+  margin-top: 8px;
+  padding: 10px;
+  background: rgba(13, 27, 42, 0.75);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.privacy-note {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.5;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #1a2d42;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  max-width: 440px;
+  width: 100%;
+  padding: 20px;
+  color: #ffffff;
+  line-height: 1.5;
+}
+
+.modal-card button {
+  margin-top: 14px;
+  background: #0d1b2a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .selectors {
+    top: 12px;
+    right: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .settings-panel {
+    padding: 12px;
+  }
+
+  .manual-month-table {
+    display: block;
+    overflow-x: auto;
+  }
+}

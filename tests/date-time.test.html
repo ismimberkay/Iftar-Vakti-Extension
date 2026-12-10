@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Date-Time Tests</title>
+</head>
+<body>
+  <ul id="results"></ul>
+  <pre id="summary"></pre>
+
+  <script type="module">
+    import { formatDateForLookup, parseTimeToDate } from "../src/date-time.js";
+    import { getTarget } from "../src/countdown.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const rows = [];
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg);
+    }
+
+    async function runTest(id, fn) {
+      try {
+        await fn();
+        rows.push({ id, status: "PASS", reason: "OK" });
+      } catch (err) {
+        rows.push({ id, status: "FAIL", reason: err.message });
+      }
+    }
+
+    await runTest("A1: Europe/Berlin iken Adana imsak Türkiye saatine eşit", () => {
+      const refUtc = new Date("2026-02-20T03:00:00Z"); // TR 06:00, Berlin 04:00
+      const parsed = parseTimeToDate("06:00", refUtc);
+      assert(parsed.toISOString() === "2026-02-20T03:00:00.000Z",
+        `TR saatine sabitlenmedi: ${parsed.toISOString()}`);
+    });
+
+    await runTest("A2: 23:59:59 -> 00:00:00 gün anahtarı değişir", () => {
+      const before = new Date("2026-02-20T20:59:59Z"); // TR 23:59:59
+      const after = new Date("2026-02-20T21:00:00Z");  // TR 00:00:00 (2026-02-21)
+      const k1 = formatDateForLookup(before);
+      const k2 = formatDateForLookup(after);
+      assert(k1 === "2026-02-20" && k2 === "2026-02-21", `Beklenen 20->21, gelen ${k1}->${k2}`);
+    });
+
+    await runTest("A3: 2026-02-28 -> 2026-03-01 ay geçişi", () => {
+      const d1 = new Date("2026-02-28T23:59:59+03:00");
+      const d2 = new Date(d1.getTime() + 1000);
+      assert(formatDateForLookup(d1) === "2026-02-28" && formatDateForLookup(d2) === "2026-03-01",
+        "Ay geçişi hatalı");
+    });
+
+    await runTest("A4: 2030-12-31 -> 2031-01-01 yıl geçişi", () => {
+      const d1 = new Date("2030-12-31T23:59:59+03:00");
+      const d2 = new Date(d1.getTime() + 1000);
+      assert(formatDateForLookup(d1) === "2030-12-31" && formatDateForLookup(d2) === "2031-01-01",
+        "Yıl geçişi hatalı");
+    });
+
+    await runTest("A5: Sahte saat 2 saat ileri atlatıldığında doğru hedef", () => {
+      const timings = { Seher: "05:00", Imsak: "05:50", Maghrib: "18:25", _source: "suleymaniye" };
+      const t0 = new Date("2026-02-20T04:30:00+03:00");
+      const tPlus2h = new Date(t0.getTime() + 2 * 3600 * 1000); // 06:30 -> İftar hedefi
+      const r0 = getTarget(timings, t0, "suleymaniye");
+      const r2 = getTarget(timings, tPlus2h, "suleymaniye");
+      assert(r0.label === "SEHERE KALAN" && r2.label === "IFTARA KALAN",
+        `Beklenen SEHERE->IFTARA, gelen ${r0.label}->${r2.label}`);
+    });
+
+    for (const r of rows) {
+      const li = document.createElement("li");
+      li.textContent = `${r.id} | ${r.status} | ${r.reason}`;
+      resultsEl.appendChild(li);
+    }
+    summaryEl.textContent = rows.map(r => `${r.id}\t${r.status}\t${r.reason}`).join("\n");
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

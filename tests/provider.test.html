@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Provider Tests</title>
+</head>
+<body>
+  <ul id="results"></ul>
+  <pre id="summary"></pre>
+
+  <script type="module">
+    let fakeStore = {};
+    let storageWriteCount = 0;
+    globalThis.chrome = {
+      storage: {
+        local: {
+          get: async (keys) => {
+            if (typeof keys === "string") return { [keys]: fakeStore[keys] };
+            return { ...fakeStore };
+          },
+          set: async (obj) => {
+            storageWriteCount++;
+            Object.assign(fakeStore, obj);
+          },
+          remove: async (key) => {
+            delete fakeStore[key];
+          },
+        },
+      },
+    };
+
+    let fetchCalls = 0;
+    let nextFetchImpl = async () => ({ ok: true, json: async () => ({}) });
+    globalThis.fetch = async (...args) => {
+      fetchCalls++;
+      return nextFetchImpl(...args);
+    };
+
+    import { resolveTimings } from "../src/providers/index.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const rows = [];
+
+    const mockAladhanDay = (ddmmyyyy) => ({
+      date: { gregorian: { date: ddmmyyyy } },
+      timings: {
+        Fajr: "04:10 (TRT)",
+        Sunrise: "05:45 (TRT)",
+        Dhuhr: "12:50 (TRT)",
+        Asr: "16:40 (TRT)",
+        Maghrib: "19:50 (TRT)",
+        Isha: "21:20 (TRT)",
+      },
+    });
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg);
+    }
+
+    async function runTest(id, fn) {
+      fakeStore = {};
+      fetchCalls = 0;
+      storageWriteCount = 0;
+      nextFetchImpl = async () => ({ ok: true, json: async () => ({}) });
+      try {
+        await fn();
+        rows.push({ id, status: "PASS", reason: "OK" });
+      } catch (err) {
+        rows.push({ id, status: "FAIL", reason: err.message });
+      }
+    }
+
+    await runTest("C1: Manuel kayıt + paket veri -> manuel kazanır", async () => {
+      fakeStore["packaged-cache:2026:adana"] = {
+        "2026-02-20": { Seher: "05:56", Imsak: "06:40", Gunes: "07:20", Ogle: "12:53", Ikindi: "15:58", Aksam: "18:24", Yatsi: "19:05" },
+      };
+      fakeStore["manual:adana:2026-02-20"] = {
+        Seher: "05:50", Imsak: "06:35", Gunes: "07:20", Ogle: "12:53", Ikindi: "15:58", Aksam: "18:24", Yatsi: "19:05",
+      };
+      const res = await resolveTimings("suleymaniye", "Adana", new Date("2026-02-20T10:00:00+03:00"));
+      assert(res.status.label === "Manuel değer (paket üzerine)" && res.timings.Seher === "05:50",
+        `Gelen etiket: ${res.status.label}`);
+    });
+
+    await runTest("C2: Sadece paket veri -> Paket veri, 0 ağ isteği", async () => {
+      fakeStore["packaged-cache:2026:adana"] = {
+        "2026-02-20": { Seher: "05:56", Imsak: "06:40", Gunes: "07:20", Ogle: "12:53", Ikindi: "15:58", Aksam: "18:24", Yatsi: "19:05" },
+      };
+      const res = await resolveTimings("suleymaniye", "Adana", new Date("2026-02-20T10:00:00+03:00"));
+      assert(res.status.label === "Paket veri" && fetchCalls === 0, `Etiket=${res.status.label}, fetch=${fetchCalls}`);
+    });
+
+    await runTest("C3: Süleymaniye + Ramazan dışı -> Diyanet fallback, seçim korunur", async () => {
+      let selected = "suleymaniye";
+      nextFetchImpl = async () => ({ ok: true, json: async () => ({ data: [mockAladhanDay("15-07-2026")] }) });
+      const res = await resolveTimings(selected, "Adana", new Date("2026-07-15T10:00:00+03:00"));
+      assert(res.status.label === "Ramazan dışı · Diyanet yöntemi" && selected === "suleymaniye",
+        `Etiket=${res.status.label}`);
+    });
+
+    await runTest("C4: Diyanet önbellek yok + ağ var -> indirir, saklar", async () => {
+      nextFetchImpl = async () => ({ ok: true, json: async () => ({ data: [mockAladhanDay("15-07-2026")] }) });
+      const res = await resolveTimings("diyanet", "Adana", new Date("2026-07-15T10:00:00+03:00"));
+      assert(fetchCalls === 1 && storageWriteCount === 1 && res.timings.Imsak === "04:10",
+        "İndirme veya saklama yapılmadı");
+    });
+
+    await runTest("C5: Diyanet önbellek var + ağ yok -> Çevrimdışı önbellek", async () => {
+      const staleTime = Date.now() - 25 * 3600 * 1000;
+      fakeStore["prayer-cache:2026-07:adana"] = {
+        fetchedAt: staleTime,
+        days: { "2026-07-15": { Imsak: "04:10", Sunrise: "05:45", Dhuhr: "12:50", Asr: "16:40", Maghrib: "19:50", Isha: "21:20", _source: "diyanet" } },
+      };
+      nextFetchImpl = async () => { throw new Error("Network down"); };
+      const res = await resolveTimings("diyanet", "Adana", new Date("2026-07-15T10:00:00+03:00"));
+      assert(res.status.label === "Çevrimdışı önbellek" && res.status.offline === true, `Gelen etiket: ${res.status.label}`);
+    });
+
+    await runTest("C6: Diyanet 25 saatlik önbellek -> önce önbellek çizilir, sonra yenilenir", async () => {
+      const staleTime = Date.now() - 25 * 3600 * 1000;
+      fakeStore["prayer-cache:2026-07:adana"] = {
+        fetchedAt: staleTime,
+        days: { "2026-07-15": { Imsak: "04:09", Sunrise: "05:45", Dhuhr: "12:50", Asr: "16:40", Maghrib: "19:50", Isha: "21:20", _source: "diyanet" } },
+      };
+      nextFetchImpl = async () => ({ ok: true, json: async () => ({ data: [mockAladhanDay("15-07-2026")] }) });
+      let renderedBeforeFetch = false;
+      const res = await resolveTimings("diyanet", "Adana", new Date("2026-07-15T10:00:00+03:00"), {
+        onImmediate: (imm) => { renderedBeforeFetch = fetchCalls === 0 && imm.timings.Imsak === "04:09"; },
+      });
+      assert(renderedBeforeFetch && fetchCalls === 1 && res.timings.Imsak === "04:10", "Çizim ağ isteğini bekledi veya yenilenmedi");
+    });
+
+    await runTest("C7: Diyanet bozuk JSON -> eski önbellek korunur, yazma yapılmaz", async () => {
+      const staleTime = Date.now() - 25 * 3600 * 1000;
+      fakeStore["prayer-cache:2026-07:adana"] = {
+        fetchedAt: staleTime,
+        days: { "2026-07-15": { Imsak: "04:09", Sunrise: "05:45", Dhuhr: "12:50", Asr: "16:40", Maghrib: "19:50", Isha: "21:20", _source: "diyanet" } },
+      };
+      nextFetchImpl = async () => ({ ok: true, json: async () => { throw new SyntaxError("Bad JSON"); } });
+      const res = await resolveTimings("diyanet", "Adana", new Date("2026-07-15T10:00:00+03:00"));
+      assert(res.timings.Imsak === "04:09" && storageWriteCount === 0, "Eski önbellek korunmadı veya yazma yapıldı");
+    });
+
+    await runTest("C8: chrome.storage.local ve fetch mock'landı", () => {
+      assert(typeof globalThis.chrome?.storage?.local?.get === "function" && typeof globalThis.fetch === "function",
+        "Mock nesneler eksik");
+    });
+
+    for (const r of rows) {
+      const li = document.createElement("li");
+      li.textContent = `${r.id} | ${r.status} | ${r.reason}`;
+      resultsEl.appendChild(li);
+    }
+    summaryEl.textContent = rows.map(r => `${r.id}\t${r.status}\t${r.reason}`).join("\n");
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

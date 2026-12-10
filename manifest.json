@@ -1,8 +1,24 @@
 {
     "manifest_version": 3,
     "name": "İftar Vakti",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "New Tab sayfasını iftar ve sahur geri sayımı ile değiştirir.",
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "https://api.aladhan.com/*"
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "data/suleymaniye/*"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
+    ],
     "chrome_url_overrides": {
         "newtab": "index.html"
     }

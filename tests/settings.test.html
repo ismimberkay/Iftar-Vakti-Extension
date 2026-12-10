@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings Tests</title>
+</head>
+<body>
+  <div id="dom-stub" hidden>
+    <div id="suleymaniye-intro-modal" hidden></div>
+    <button id="suleymaniye-intro-ok" type="button">Anladım</button>
+  </div>
+  <ul id="results"></ul>
+  <pre id="summary"></pre>
+
+  <script type="module">
+    import { clearMemoryStorage, getItem, getManualTimings, getPreferences } from "../src/storage.js";
+    import { validateTimings } from "../src/validation.js";
+    import { confirmSuleymaniyeIntro, handleCalendarSelection, handleCitySelection } from "../src/settings/settings-controller.js";
+    import { saveManualDay } from "../src/settings/manual-entry-controller.js";
+    import { commitImportEntries, exportManualCityJson, previewCsvImport, previewJsonImport } from "../src/settings/import-controller.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const modal = document.getElementById("suleymaniye-intro-modal");
+    const rows = [];
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg);
+    }
+
+    async function runTest(id, fn) {
+      clearMemoryStorage();
+      modal.hidden = true;
+      try {
+        await fn();
+        rows.push({ id, status: "PASS", reason: "OK" });
+      } catch (err) {
+        rows.push({ id, status: "FAIL", reason: err.message });
+      }
+    }
+
+    const validTimings = {
+      Seher: "06:13",
+      Imsak: "06:58",
+      Gunes: "07:40",
+      Ogle: "12:53",
+      Ikindi: "15:42",
+      Aksam: "18:04",
+      Yatsi: "18:46",
+      YatsiSonu: "19:31",
+    };
+
+    await runTest("D1: Süleymaniye ilk seçimde modal açılır, Anladım sonrası introSeen=true", async () => {
+      const res = await handleCalendarSelection("suleymaniye");
+      assert(res.modalOpened === true && modal.hidden === false, "Modal açılmadı");
+      await confirmSuleymaniyeIntro();
+      const seen = await getItem("notices:suleymaniyeIntroSeen");
+      assert(seen === true && modal.hidden === true, `introSeen=${seen}`);
+    });
+
+    await runTest("D2: Günlük form kaydeder, manual:suleymaniye:adana:2027-02 anahtarında bulunur", async () => {
+      const res = await saveManualDay({ city: "Adana", date: "2027-02-01", timings: validTimings });
+      const stored = await getManualTimings("suleymaniye:adana:2027-02");
+      assert(res.saved && res.key === "manual:suleymaniye:adana:2027-02" && stored?.["2027-02-01"]?.Imsak === "06:58",
+        "Kayıt beklenen anahtarda bulunamadı");
+    });
+
+    await runTest("D3: Üzerine yazma: aynı gün ikinci kez kaydedilince onay istenir", async () => {
+      await saveManualDay({ city: "Adana", date: "2027-02-01", timings: validTimings });
+      let asked = false;
+      const res = await saveManualDay({
+        city: "Adana",
+        date: "2027-02-01",
+        timings: { ...validTimings, Imsak: "06:59" },
+        onConfirmOverwrite: async () => { asked = true; return false; },
+      });
+      assert(asked === true && res.saved === false && res.cancelled === true, "Onay istenmedi veya iptal edilmedi");
+    });
+
+    await runTest("D4: Geçerli JSON içe aktarılır, önizlemede doğru gün sayısı gösterilir", async () => {
+      const payload = JSON.stringify({
+        schemaVersion: 1,
+        city: "Adana",
+        days: {
+          "2027-02-01": validTimings,
+          "2027-02-02": validTimings,
+        },
+      });
+      const prev = await previewJsonImport(payload);
+      assert(prev.validEntries.length === 2 && prev.errors.length === 0 && prev.summaryText.includes("2 gün geçerli"),
+        `Önizleme hatalı: ${prev.summaryText}`);
+    });
+
+    await runTest("D5: Hatalı CSV satırı (25:00) satır numarasıyla raporlanır, geçerli satırlar korunur", async () => {
+      const csv = [
+        "date,city,seher,imsak,gunes,ogle,ikindi,aksam,yatsi,yatsiSonu",
+        "2027-02-01,Adana,06:13,06:58,07:40,12:53,15:42,18:04,18:46,19:31",
+        "2027-02-02,Adana,06:12,25:00,07:39,12:53,15:43,18:05,18:47,19:32",
+      ].join("\n");
+      const prev = await previewCsvImport(csv);
+      assert(prev.validEntries.length === 1 && prev.errors.length === 1 && prev.errors[0].line === 3 && prev.summaryText.includes("3"),
+        `CSV doğrulama hatalı: ${prev.summaryText}`);
+    });
+
+    await runTest("D6: Dışa aktarılan JSON tekrar içe aktarılabilir (round-trip)", async () => {
+      await saveManualDay({ city: "Adana", date: "2027-02-01", timings: validTimings });
+      const exp = await exportManualCityJson("Adana", "2027-02-01", { download: false });
+      clearMemoryStorage();
+      const prev = await previewJsonImport(exp.jsonText);
+      await commitImportEntries(prev.validEntries);
+      const reimported = await getManualTimings("suleymaniye:adana:2027-02");
+      assert(prev.validEntries.length === 1 && reimported?.["2027-02-01"]?.Aksam === "18:04",
+        "Round-trip başarısız");
+    });
+
+    await runTest("D7: validateTimings Imsak > Aksam girişini reddeder", () => {
+      const check = validateTimings({ ...validTimings, Imsak: "19:00", Aksam: "18:00" });
+      assert(check.valid === false, "Hatalı kronolojik sıra kabul edildi");
+    });
+
+    await runTest("D8: Şehir değişince storage preferences.city güncellenir", async () => {
+      await handleCitySelection("Tokat");
+      const prefs = await getPreferences();
+      assert(prefs.city === "Tokat", `Beklenen Tokat, gelen ${prefs.city}`);
+    });
+
+    for (const r of rows) {
+      const li = document.createElement("li");
+      li.textContent = `${r.id} | ${r.status} | ${r.reason}`;
+      resultsEl.appendChild(li);
+    }
+    summaryEl.textContent = rows.map(r => `${r.id}\t${r.status}\t${r.reason}`).join("\n");
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yeni Sekme</title>
+  <link rel="stylesheet" href="styles.css">
   <style>
     *,
     *::before,
@@ -320,6 +321,96 @@
         <option value="Tokat">Tokat</option>
       </select>
     </div>
+    <button id="settings-btn" class="settings-btn" type="button">Ayarlar</button>
+  </div>
+
+  <!-- Settings Overlay -->
+  <div id="settings-overlay" class="settings-overlay" hidden>
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2>Ayarlar</h2>
+        <button id="settings-close-btn" type="button">Kapat</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>Veri Kaynağı</h3>
+        <div class="settings-row">
+          <label><input type="radio" name="settings-calendar" value="diyanet"> Diyanet</label>
+          <label><input type="radio" name="settings-calendar" value="suleymaniye"> Süleymaniye</label>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Şehir</h3>
+        <div class="settings-row">
+          <input id="settings-city-search" type="search" placeholder="Şehir ara...">
+          <select id="settings-city-select"></select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Süleymaniye Manuel Veri &amp; İçe/Dışa Aktarım</h3>
+        <div class="settings-row">
+          <button id="manual-entry-btn" type="button">Manuel Giriş</button>
+          <button id="import-json-btn" type="button">JSON İçe Aktar</button>
+          <button id="import-csv-btn" type="button">CSV İçe Aktar</button>
+          <button id="export-manual-btn" type="button">Dışa Aktar</button>
+          <input id="import-json-file" type="file" accept=".json" hidden>
+          <input id="import-csv-file" type="file" accept=".csv" hidden>
+        </div>
+
+        <div id="import-preview-box" class="preview-box" hidden>
+          <div id="import-preview-text"></div>
+          <div class="settings-row">
+            <button id="import-confirm-btn" type="button">Onayla ve Kaydet</button>
+            <button id="import-cancel-btn" type="button">İptal</button>
+          </div>
+        </div>
+
+        <div id="manual-entry-section" hidden>
+          <form id="manual-daily-form" class="settings-row">
+            <input id="manual-date" type="date" required>
+            <input id="manual-city" type="text" placeholder="Şehir" required>
+            <input id="manual-Seher" type="text" placeholder="Seher (HH:mm)">
+            <input id="manual-Imsak" type="text" placeholder="Imsak" required>
+            <input id="manual-Gunes" type="text" placeholder="Gunes" required>
+            <input id="manual-Ogle" type="text" placeholder="Ogle" required>
+            <input id="manual-Ikindi" type="text" placeholder="Ikindi" required>
+            <input id="manual-Aksam" type="text" placeholder="Aksam" required>
+            <input id="manual-Yatsi" type="text" placeholder="Yatsi" required>
+            <input id="manual-YatsiSonu" type="text" placeholder="YatsiSonu">
+            <button id="manual-save-btn" type="submit">Kaydet</button>
+          </form>
+          <div id="manual-entry-status"></div>
+          <div class="settings-row">
+            <input id="manual-month-picker" type="month">
+            <button id="manual-table-save-btn" type="button">Değişiklikleri Kaydet</button>
+          </div>
+          <div id="manual-table-container"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Önbellek</h3>
+        <div class="settings-row">
+          <button id="cache-refresh-btn" type="button">Önbelleği Yenile</button>
+          <button id="cache-clear-btn" type="button">Önbelleği Temizle</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Gizlilik</h3>
+        <p class="privacy-note">Tercihleriniz, önbellek verileriniz ve manuel girdiğiniz vakitler yalnızca kendi cihazınızda (chrome.storage.local) saklanır; hiçbir kişisel veri dış sunuculara gönderilmez.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Süleymaniye Intro Modal -->
+  <div id="suleymaniye-intro-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <p>Süleymaniye vakitleri eklentiye paket hâlinde gömülü veri setinden gelir. Resmî canlı bir Süleymaniye API'si bulunmadığı için veri seti ayrıca hazırlanır. Paket dışında kalan şehir veya tarihler için vakitleri manuel girebilirsiniz. Veriler yalnızca cihazınızda saklanır.</p>
+      <button id="suleymaniye-intro-ok" type="button">Anladım</button>
+    </div>
   </div>
 
   <!-- Countdown -->
@@ -341,10 +432,13 @@
   <!-- Calendar Description -->
   <div id="calendar-description"></div>
 
+  <!-- Source Status -->
+  <div id="source-status"></div>
+
   <!-- Date Info -->
   <div id="date-info"></div>
 
-  <script src="script.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 
 </html>

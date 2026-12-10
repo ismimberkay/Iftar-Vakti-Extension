@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Countdown Tests</title>
+</head>
+<body>
+  <div id="dom-stub" hidden>
+    <div id="prayer-times"></div>
+  </div>
+  <ul id="results"></ul>
+  <pre id="summary"></pre>
+
+  <script type="module">
+    import { getTarget } from "../src/countdown.js";
+    import { renderPrayerTimes } from "../src/prayer-renderer.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const prayerTimesEl = document.getElementById("prayer-times");
+    const rows = [];
+
+    const sampleToday = {
+      Seher: "05:00",
+      Imsak: "05:50",
+      Sunrise: "07:20",
+      Dhuhr: "12:55",
+      Asr: "15:50",
+      Maghrib: "18:25",
+      Isha: "19:40",
+      IshaSonu: "20:30",
+      _source: "suleymaniye",
+    };
+    const sampleTomorrow = { ...sampleToday, Seher: "04:59", Imsak: "05:49" };
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg);
+    }
+
+    async function runTest(id, fn) {
+      try {
+        await fn();
+        rows.push({ id, status: "PASS", reason: "OK" });
+      } catch (err) {
+        rows.push({ id, status: "FAIL", reason: err.message });
+      }
+    }
+
+    await runTest("B1: Seher'den 1 sn önce -> Seher / SEHERE KALAN", () => {
+      const r = getTarget(sampleToday, new Date("2026-02-20T04:59:59+03:00"), "suleymaniye", sampleTomorrow);
+      assert(r.label === "SEHERE KALAN", `Beklenen SEHERE KALAN, gelen ${r.label}`);
+    });
+
+    await runTest("B2: Seher'den 1 sn sonra -> Imsak / IMSAK", () => {
+      const r = getTarget(sampleToday, new Date("2026-02-20T05:00:01+03:00"), "suleymaniye", sampleTomorrow);
+      assert(r.label === "IMSAK", `Beklenen IMSAK, gelen ${r.label}`);
+    });
+
+    await runTest("B3: Imsak-Aksam arası -> Aksam / IFTARA KALAN", () => {
+      const r = getTarget(sampleToday, new Date("2026-02-20T12:00:00+03:00"), "suleymaniye", sampleTomorrow);
+      assert(r.label === "IFTARA KALAN", `Beklenen IFTARA KALAN, gelen ${r.label}`);
+    });
+
+    await runTest("B4: Aksam'dan 1 sn sonra -> ertesi gün Seher", () => {
+      const r = getTarget(sampleToday, new Date("2026-02-20T18:25:01+03:00"), "suleymaniye", sampleTomorrow);
+      assert(r.label === "SEHERE KALAN" && r.target.getUTCDate() === 21, `Beklenen ertesi gün SEHERE KALAN, gelen ${r.label}`);
+    });
+
+    await runTest("B5: Diyanet seçiliyken Seher yok -> Imsak / SAHURA KALAN", () => {
+      const diyanetDay = { Imsak: "05:50", Maghrib: "18:25", _source: "diyanet" };
+      const r = getTarget(diyanetDay, new Date("2026-02-20T04:59:59+03:00"), "diyanet", diyanetDay);
+      assert(r.label === "SAHURA KALAN", `Beklenen SAHURA KALAN, gelen ${r.label}`);
+    });
+
+    await runTest("B6: Vakit değişiminde aktif vakit yeniden işaretlenir", () => {
+      renderPrayerTimes(prayerTimesEl, sampleToday, new Date("2026-02-20T13:00:00+03:00"));
+      const active1 = prayerTimesEl.querySelector(".active .time-label")?.textContent;
+      renderPrayerTimes(prayerTimesEl, sampleToday, new Date("2026-02-20T16:00:00+03:00"));
+      const active2 = prayerTimesEl.querySelector(".active .time-label")?.textContent;
+      assert(active1 === "Öğle" && active2 === "İkindi", `Aktif vakit güncellenmedi: ${active1} -> ${active2}`);
+    });
+
+    for (const r of rows) {
+      const li = document.createElement("li");
+      li.textContent = `${r.id} | ${r.status} | ${r.reason}`;
+      resultsEl.appendChild(li);
+    }
+    summaryEl.textContent = rows.map(r => `${r.id}\t${r.status}\t${r.reason}`).join("\n");
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

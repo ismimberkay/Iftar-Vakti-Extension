@@ -1,0 +1,1062 @@
+{
+  "schemaVersion": 1,
+  "source": "suleymaniye-packaged",
+  "generatedAt": "2026-12-10T03:30:50.666Z",
+  "sourceUrl": "https://www.suleymaniyetakvimi.com/",
+  "notes": "Yalnizca Ramazan aylari. Resmi API degildir, Suleymaniye Takvimi sitesinden derlenmistir.",
+  "cities": [
+    {
+      "slug": "adana",
+      "name": "Adana",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "adiyaman",
+      "name": "Adıyaman",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "afyonkarahisar",
+      "name": "Afyonkarahisar",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "agri",
+      "name": "Ağrı",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "aksaray",
+      "name": "Aksaray",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "amasya",
+      "name": "Amasya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "ankara",
+      "name": "Ankara",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "antalya",
+      "name": "Antalya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "ardahan",
+      "name": "Ardahan",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "artvin",
+      "name": "Artvin",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "aydin",
+      "name": "Aydın",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "balikesir",
+      "name": "Balıkesir",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bartin",
+      "name": "Bartın",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "batman",
+      "name": "Batman",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bayburt",
+      "name": "Bayburt",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bilecik",
+      "name": "Bilecik",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bingol",
+      "name": "Bingöl",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bitlis",
+      "name": "Bitlis",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bolu",
+      "name": "Bolu",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "burdur",
+      "name": "Burdur",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "bursa",
+      "name": "Bursa",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "canakkale",
+      "name": "Çanakkale",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "cankiri",
+      "name": "Çankırı",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "corum",
+      "name": "Çorum",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "denizli",
+      "name": "Denizli",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "diyarbakir",
+      "name": "Diyarbakır",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "duzce",
+      "name": "Düzce",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "edirne",
+      "name": "Edirne",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "elazig",
+      "name": "Elazığ",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "erzincan",
+      "name": "Erzincan",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "erzurum",
+      "name": "Erzurum",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "eskisehir",
+      "name": "Eskişehir",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "gaziantep",
+      "name": "Gaziantep",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "giresun",
+      "name": "Giresun",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "gumushane",
+      "name": "Gümüşhane",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "hakkari",
+      "name": "Hakkari",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "hatay",
+      "name": "Hatay",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "igdir",
+      "name": "Iğdır",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "isparta",
+      "name": "Isparta",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "istanbul",
+      "name": "İstanbul",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "izmir",
+      "name": "İzmir",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kahramanmaras",
+      "name": "Kahramanmaraş",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "karabuk",
+      "name": "Karabük",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "karaman",
+      "name": "Karaman",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kars",
+      "name": "Kars",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kastamonu",
+      "name": "Kastamonu",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kayseri",
+      "name": "Kayseri",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kirikkale",
+      "name": "Kırıkkale",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kirklareli",
+      "name": "Kırklareli",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kirsehir",
+      "name": "Kırşehir",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kilis",
+      "name": "Kilis",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kocaeli",
+      "name": "Kocaeli",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "konya",
+      "name": "Konya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "kutahya",
+      "name": "Kütahya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "malatya",
+      "name": "Malatya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "manisa",
+      "name": "Manisa",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "mardin",
+      "name": "Mardin",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "mersin",
+      "name": "Mersin(İçel)",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "mugla",
+      "name": "Muğla",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "mus",
+      "name": "Muş",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "nevsehir",
+      "name": "Nevşehir",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "nigde",
+      "name": "Niğde",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "ordu",
+      "name": "Ordu",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "osmaniye",
+      "name": "Osmaniye",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "rize",
+      "name": "Rize",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "sakarya",
+      "name": "Sakarya",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "samsun",
+      "name": "Samsun",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "siirt",
+      "name": "Siirt",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "sinop",
+      "name": "Sinop",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "sivas",
+      "name": "Sivas",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "sanliurfa",
+      "name": "Şanlıurfa",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "sirnak",
+      "name": "Şırnak",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "tekirdag",
+      "name": "Tekirdağ",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "tokat",
+      "name": "Tokat",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "trabzon",
+      "name": "Trabzon",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "tunceli",
+      "name": "Tunceli",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "usak",
+      "name": "Uşak",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "van",
+      "name": "Van",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "yalova",
+      "name": "Yalova",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "yozgat",
+      "name": "Yozgat",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    },
+    {
+      "slug": "zonguldak",
+      "name": "Zonguldak",
+      "years": [
+        2026,
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ],
+      "missingDays": []
+    }
+  ]
+}

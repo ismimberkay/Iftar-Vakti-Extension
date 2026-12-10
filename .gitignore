@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Python (tools/)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Scraper raw cache (tools/scraper.py ile yeniden uretilebilir)
+tools/raw/
+
+# Logs
+*.log
