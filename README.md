@@ -1,29 +1,33 @@
-# İftar Vakti
+# Iftar Vakti Extension
 
-Chrome Yeni Sekme eklentisi. Ramazan'da iftar ve sahura, dışında bir sonraki vakte geri sayar. İki kaynak: **Süleymaniye** (paket veri, 81 il × 6 yıl Ramazan ayları) ve **Diyanet yöntemi** (AlAdhan API, önbellekli).
+A Chrome New Tab extension (Manifest V3) providing a live countdown to iftar and sahur during Ramadan, and to the next prayer time throughout the rest of the year.
 
-## Chrome'a yükleme
+Supports two data sources:
+- **Süleymaniye:** Bundled offline dataset covering 81 Turkish provinces across 6 Ramadan years (`2026–2031`).
+- **Diyanet method:** Monthly prayer times fetched from the AlAdhan API with local caching.
 
-1. `chrome://extensions` aç.
-2. Sağ üst **Geliştirici modu**'nu aç.
-3. **Paketlenmemiş öğe yükle** → `C:\dev\Ramadan-Extension` klasörünü seç.
-4. Yeni sekme aç.
+## Installation
 
-Kod değişikliğinden sonra `chrome://extensions` sayfasındaki yenile simgesine bas, sonra yeni sekme aç.
+1. Clone or download this repository.
+2. Open `chrome://extensions` in Google Chrome.
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the repository folder.
+5. Open a new tab.
 
-## Chrome'da elle test listesi
+After making code changes, click the reload icon on `chrome://extensions` and open a new tab.
 
-- Yeni sekme açılınca büyük geri sayım ve altında 7–8 vakit tablosu görünür.
-- Sağ üstten **Takvim** = Süleymaniye seç → ilk sefer açıklama modalı çıkar, "Anladım" ile kapanır.
-- Süleymaniye + Adana + bugün Ramazan ayı dışıysa durum satırında "Ramazan dışı · Diyanet yöntemi" yazar; sayaç yine de çalışır.
-- Süleymaniye + Adana + 2027-02 arası → sayaç paket veriyle çalışır, ağ isteği yok (DevTools → Network sekmesinde boş).
-- Diyanet seçiliyken ilk açılış `api.aladhan.com`'a bir istek yapar; ikinci açılışta önbellek kullanılır.
-- **Ayarlar** butonu → şehri değiştir, kapat, sayaç yeni şehirle yeniden kurulur.
-- Ayarlar → Önbelleği Temizle → yeni sekme → Diyanet seçiliyken yeniden fetch yapılır.
+## Manual Verification Checklist
 
-## Veri boru hattı (yalnız bakım)
+- Opening a new tab displays the main countdown and the daily prayer times table below it.
+- Selecting **Süleymaniye** from the top-right calendar switcher shows an info modal on first selection.
+- With **Süleymaniye** selected outside Ramadan, the status line falls back to the Diyanet method automatically so the countdown continues working.
+- With **Süleymaniye** selected during Ramadan (`2026–2031`), the countdown runs entirely offline with zero network requests.
+- With **Diyanet** selected, the first load queries `api.aladhan.com` and subsequent loads read from cache.
+- Changing the city or clearing the cache in **Settings** immediately updates the countdown.
 
-Yeni yıl geldiğinde veya veriyi tazelemek gerektiğinde:
+## Data Pipeline (Maintenance Only)
+
+To regenerate or update the bundled Süleymaniye dataset:
 
 ```bash
 cd tools
@@ -31,21 +35,25 @@ python bulk_scrape.py --output-dir raw
 node convert-suleymaniye.js --input raw --out ..\data\suleymaniye
 ```
 
-`tools/` klasörü eklenti paketine dahil edilmez; yalnız geliştirici içindir.
+The `tools/` directory is for maintenance only and is not needed at runtime.
 
-## Testler
+## Tests
 
-`tests/*.test.html` headless Edge ile koşulur. 27/27 PASS. Değiştireceğin modüle göre eş test dosyasını güncelle, yeşil kalsın.
+`tests/*.test.html` runs via headless Edge (27/27 passing).
 
-## İzinler
+## Permissions
 
-| İzin | Neden |
-|---|---|
-| `storage` | Tercihler + Diyanet önbelleği + manuel veriler |
-| `https://api.aladhan.com/*` | Diyanet yöntemi aylık veri |
+| Permission | Purpose |
+| --- | --- |
+| `storage` | User preferences, Diyanet API cache, and manual entries |
+| `https://api.aladhan.com/*` | Monthly prayer times (Diyanet method) |
 
-Süleymaniye verisi paket içinde; internet veya ek izin gerektirmez.
+Bundled Süleymaniye data works offline and requires no network permissions.
 
-## Gizlilik
+## Privacy
 
-Tercihler, önbellek ve manuel girdiler yalnızca `chrome.storage.local` içinde tutulur. Kişisel veri dış sunucuya gönderilmez.
+Preferences, cached prayer times, and manual entries are stored locally in `chrome.storage.local`. No personal data is transmitted to external servers.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
