@@ -11,6 +11,8 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 > **Quick Install:** Clone or [download the repository ZIP](https://github.com/ismimberkay/Iftar-Vakti-Extension/archive/refs/heads/main.zip), extract it, and load it via `chrome://extensions` → **Developer mode** → **Load unpacked**.
 
+**Live Web Preview:** [https://ismimberkay.github.io/Iftar-Vakti-Extension/](https://ismimberkay.github.io/Iftar-Vakti-Extension/) — preview the countdown directly in your browser, or install it as a Chrome New Tab extension.
+
 ---
 
 ## Quick Navigation
@@ -25,7 +27,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 * **100% offline during Ramadan:** Bundled Süleymaniye JSON datasets cover all **81 Turkish provinces across 6 Ramadan years (`2026–2031`)** with zero network requests.
 * **Year-round automatic fallback:** Outside Ramadan, when Süleymaniye is active, the extension seamlessly falls back to the **Diyanet** method so the next-prayer countdown never stops working.
-* **Lightweight & private:** Pure vanilla HTML/CSS/JS on Chrome Manifest V3; preferences, cache, and manual entries stay strictly in `chrome.storage.local`.
+* **Lightweight & private:** Pure vanilla HTML/CSS/JS on Chrome Manifest V3; preferences, cache, and manual entries stay strictly in `chrome.storage.local` (or `localStorage` in the browser preview).
 
 ---
 

@@ -16,3 +16,6 @@ tools/raw/
 
 # Logs
 *.log
+
+# GitHub Pages build output
+_site/

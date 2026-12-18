@@ -1,13 +1,34 @@
 const memoryStore = new Map();
+const WEB_STORAGE_PREFIX = "iftar-vakti:";
 
 function hasChromeStorage() {
     return typeof globalThis.chrome !== "undefined" && Boolean(globalThis.chrome?.storage?.local);
+}
+
+function getWebStorage() {
+    try {
+        const storage = globalThis.localStorage;
+        return storage && typeof storage.getItem === "function" && typeof storage.setItem === "function"
+            ? storage
+            : null;
+    } catch {
+        return null;
+    }
 }
 
 export async function getItem(key) {
     if (hasChromeStorage()) {
         const res = await globalThis.chrome.storage.local.get(key);
         return res ? res[key] ?? null : null;
+    }
+    const webStorage = getWebStorage();
+    if (webStorage) {
+        try {
+            const raw = webStorage.getItem(WEB_STORAGE_PREFIX + key);
+            return raw === null ? null : JSON.parse(raw);
+        } catch {
+            return null;
+        }
     }
     return memoryStore.has(key) ? memoryStore.get(key) : null;
 }
@@ -17,6 +38,15 @@ export async function setItem(key, value) {
         await globalThis.chrome.storage.local.set({ [key]: value });
         return;
     }
+    const webStorage = getWebStorage();
+    if (webStorage) {
+        try {
+            webStorage.setItem(WEB_STORAGE_PREFIX + key, JSON.stringify(value));
+        } catch {
+            memoryStore.set(key, value);
+        }
+        return;
+    }
     memoryStore.set(key, value);
 }
 
@@ -24,6 +54,15 @@ export async function removeItem(key) {
     if (hasChromeStorage()) {
         if (typeof globalThis.chrome.storage.local.remove === "function") {
             await globalThis.chrome.storage.local.remove(key);
+        }
+        return;
+    }
+    const webStorage = getWebStorage();
+    if (webStorage) {
+        try {
+            webStorage.removeItem(WEB_STORAGE_PREFIX + key);
+        } catch {
+            memoryStore.delete(key);
         }
         return;
     }
@@ -37,6 +76,26 @@ export function clearMemoryStorage() {
 export async function getAllStorageItems() {
     if (hasChromeStorage()) {
         return (await globalThis.chrome.storage.local.get(null)) || {};
+    }
+    const webStorage = getWebStorage();
+    if (webStorage) {
+        const out = {};
+        try {
+            for (let i = 0; i < webStorage.length; i += 1) {
+                const storedKey = webStorage.key(i);
+                if (!storedKey || !storedKey.startsWith(WEB_STORAGE_PREFIX)) continue;
+                const raw = webStorage.getItem(storedKey);
+                if (raw === null) continue;
+                try {
+                    out[storedKey.slice(WEB_STORAGE_PREFIX.length)] = JSON.parse(raw);
+                } catch {
+                    continue;
+                }
+            }
+        } catch {
+            return out;
+        }
+        return out;
     }
     return Object.fromEntries(memoryStore.entries());
 }

@@ -60,10 +60,13 @@ export async function resolveTimings(city, date = new Date()) {
         };
     }
 
-    // 3. Eklenti içi paket dosya (chrome.runtime.getURL)
-    if (typeof globalThis.chrome !== "undefined" && typeof globalThis.chrome?.runtime?.getURL === "function") {
+    // 3. Eklenti içi paket dosya (chrome.runtime.getURL), web önizlemede göreli yol
+    const fileName = `data/suleymaniye/${year}/${slug}.json`;
+    const hasExtensionRuntime =
+        typeof globalThis.chrome !== "undefined" && typeof globalThis.chrome?.runtime?.getURL === "function";
+    if (hasExtensionRuntime || typeof globalThis.location !== "undefined") {
         try {
-            const url = globalThis.chrome.runtime.getURL(`data/suleymaniye/${year}/${slug}.json`);
+            const url = hasExtensionRuntime ? globalThis.chrome.runtime.getURL(fileName) : `./${fileName}`;
             const res = await fetch(url);
             if (res.ok) {
                 const data = await res.json();
