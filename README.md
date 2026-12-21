@@ -5,6 +5,11 @@
 [![Tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)](#tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+<p align="center">
+  <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
+  <a href="mailto:contact@berkaymanci.cloud"><img src="https://img.shields.io/badge/MAIL-contact%40berkaymanci.cloud-2563EB?style=for-the-badge&labelColor=1E293B" alt="contact@berkaymanci.cloud" /></a>
+</p>
+
 **A Chrome New Tab extension with live iftar, sahur, and daily prayer time countdowns—working completely offline during Ramadan across all 81 Turkish provinces.**
 
 Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled pages. **Iftar Vakti Extension** turns every new tab into a clean, fast countdown backed by bundled offline **Süleymaniye** datasets (`2026–2031`) and cached **Diyanet** (AlAdhan API) prayer times year-round.
@@ -144,7 +149,3 @@ Iftar-Vakti-Extension/
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
----
-
-[berkaymanci.cloud](https://berkaymanci.cloud/)
