@@ -75,12 +75,12 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 | :--- | :--- | :--- |
 | **Süleymaniye (Bundled)** | 81 Turkish provinces, 6 Ramadan seasons: `1447` (Feb–Mar 2026) through `1452` (Dec 2030 – Jan 2031) | **Offline** (zero network calls) |
 | **Diyanet Method (AlAdhan API)** | Year-round monthly prayer times | Fetched once per month from `api.aladhan.com` and cached locally |
-| **Daily Verse (QuranEnc)** | Bundled Turkish Quran verses (`turkish_shahin`, Dr. Ali Özek ve Heyet, v1.0.1) | **Offline** (zero network calls) |
+| **Daily Verse (QuranEnc)** | Bundled Turkish Quran verses (`turkish_shaban`, Şaban Piriş, v1.1.0) | **Offline** (zero network calls) |
 | **Special Days (Diyanet)** | Bundled religious days (`2026–2031`, with `Intl` `islamic-umalqura` fallback for late 2030/2031 Ramadan starts) | **Offline** (zero network calls) |
 
 > **Note:** Bundled Süleymaniye data covers 6 Ramadan seasons from 2026 (`1447`) through Dec 2030–Jan 2031 (`1452`, stored across `data/suleymaniye/2026`–`2031`). It does **not** include December 2031 (Ramadan `1453`, Dec 2031–Jan 2032) and will need to be extended before December 2031.
 
-* **QuranEnc Attribution:** Daily verse translations are sourced unaltered from [QuranEnc.com](https://quranenc.com) (*Turkish Translation - Dr. Ali Ozek and others*, key `turkish_shahin`, version `1.0.1`).
+* **QuranEnc Attribution:** Daily verse translations are sourced unaltered from [QuranEnc.com](https://quranenc.com) (*Şaban Piriş*, key `turkish_shaban`, version `1.1.0`).
 * **Bundled Fonts (SIL Open Font License 1.1):** **Manrope** (500/700/800), **Cormorant Garamond** (600 italic), and **Amiri** (700) are bundled locally under `css/fonts/` via Fontsource (zero runtime CDN requests); OFL license files are included in `css/fonts/`.
 
 ---

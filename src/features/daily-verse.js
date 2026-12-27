@@ -25,12 +25,15 @@ function hashDateKey(dateKey) {
     return h >>> 0;
 }
 
+const TRANSLATOR_LABELS = {
+    turkish_shaban: "Şaban Piriş",
+    turkish_shahin: "Dr. Ali Özek ve heyeti",
+    turkish_rwwad: "Rowwad Translation Center",
+};
+
 function formatAttribution(meta) {
     const source = meta?.source || "QuranEnc.com";
-    const translator =
-        meta?.key === "turkish_shahin"
-            ? "Dr. Ali Özek ve heyeti"
-            : meta?.title || "Dr. Ali Özek ve heyeti";
+    const translator = TRANSLATOR_LABELS[meta?.key] || meta?.title || "Şaban Piriş";
     const version = meta?.version ? `v${meta.version}` : "";
     return [`Kaynak: ${source}`, translator, version].filter(Boolean).join(" · ");
 }

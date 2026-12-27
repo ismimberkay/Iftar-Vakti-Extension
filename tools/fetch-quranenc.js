@@ -9,7 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const TRANSLATION_KEY = "turkish_shahin";
+const TRANSLATION_KEY = "turkish_shaban";
 const MIN_LEN = 45;
 const MAX_LEN = 165;
 const CONCURRENCY = 6;
