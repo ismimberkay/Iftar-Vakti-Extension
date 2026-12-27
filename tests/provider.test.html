@@ -114,7 +114,7 @@
       };
       nextFetchImpl = async () => { throw new Error("Network down"); };
       const res = await resolveTimings("diyanet", "Adana", new Date("2026-07-15T10:00:00+03:00"));
-      assert(res.status.label === "Çevrimdışı önbellek" && res.status.offline === true, `Gelen etiket: ${res.status.label}`);
+      assert(res.status.label === "Diyanet yöntemi · Çevrimdışı önbellek" && res.status.offline === true, `Gelen etiket: ${res.status.label}`);
     });
 
     await runTest("C6: Diyanet 25 saatlik önbellek -> önce önbellek çizilir, sonra yenilenir", async () => {

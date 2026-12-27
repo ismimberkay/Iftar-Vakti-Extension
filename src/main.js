@@ -1,23 +1,33 @@
 import { CITIES } from "./cities.js";
 import { formatCountdown, getTarget } from "./countdown.js";
-import { formatDateForLookup, formatDisplayDate, isMidnightCrossed } from "./date-time.js";
+import { formatDateForLookup, formatDisplayDate, formatHijriDate, isMidnightCrossed } from "./date-time.js";
+import { loadVersesData, pickDailyVerse, renderDailyVerse } from "./features/daily-verse.js";
+import { initImsakiyeDrawer } from "./features/imsakiye.js";
+import { detectCityFromGeolocation } from "./features/location.js";
+import { renderQibla } from "./features/qibla.js";
+import { getRamadanInfo } from "./features/ramadan-counter.js";
+import { applySpecialDay, getSpecialDay, loadSpecialDaysData } from "./features/special-days.js";
 import { renderPrayerTimes } from "./prayer-renderer.js";
 import { resolveTimings } from "./providers/index.js";
-import { initSettingsController } from "./settings/settings-controller.js";
+import { handleCitySelection, initSettingsController } from "./settings/settings-controller.js";
 import {
     getCalendar,
     getCity,
+    getFeatures,
     getLastDateKey,
     getTodayTimings,
     getTomorrowTimings,
     setCalendar,
     setCity,
+    setFeatures,
     setLastDateKey,
     setSourceStatus,
+    setTheme,
     setTodayTimings,
     setTomorrowTimings,
 } from "./state.js";
 import { getPreferences } from "./storage.js";
+import { applyTheme } from "./theme.js";
 
 (() => {
     "use strict";
@@ -34,10 +44,19 @@ import { getPreferences } from "./storage.js";
     const prayerTimesEl = document.getElementById("prayer-times");
     const calendarDescEl = document.getElementById("calendar-description");
     const sourceStatusEl = document.getElementById("source-status");
+    const specialDayBannerEl = document.getElementById("special-day-banner");
+    const festiveBgEl = document.getElementById("festive-bg");
+    const ramadanCounterEl = document.getElementById("ramadan-counter");
+    const qiblaEl = document.getElementById("qibla-info");
+    const imsakiyeBtn = document.getElementById("imsakiye-btn");
+    const dailyVerseEl = document.getElementById("daily-verse");
+    const utilityBarEl = document.getElementById("utility-bar");
 
     let tickInterval = null;
     let lastTickDate = new Date();
     let lastActiveLabel = "";
+    let cachedVerses = null;
+    let cachedSpecialDays = null;
 
     function populateCities() {
         if (!citySelect) return;
@@ -69,6 +88,65 @@ import { getPreferences } from "./storage.js";
         }
         if (sourceStatusEl && status) {
             sourceStatusEl.textContent = status.label || "";
+        }
+    }
+
+    function updateDateLine(now) {
+        if (!dateInfoEl) return;
+        const greg = formatDisplayDate(now);
+        const hijri = formatHijriDate(now);
+        dateInfoEl.textContent = hijri ? `${greg} · ${hijri}` : greg;
+    }
+
+    async function renderOptionalFeatures(now = new Date()) {
+        const features = getFeatures();
+        const dateKey = formatDateForLookup(now);
+
+        if (!cachedSpecialDays) {
+            cachedSpecialDays = await loadSpecialDaysData().catch(() => null);
+        }
+
+        const ramadanInfo = getRamadanInfo(now, cachedSpecialDays);
+
+        // Special days & Ramadan festive background
+        const specialDay = cachedSpecialDays ? getSpecialDay(dateKey, cachedSpecialDays) : null;
+        applySpecialDay(specialDayBannerEl, specialDay, features.specialDays, {
+            isRamadan: Boolean(ramadanInfo),
+            dateKey,
+            festiveBgEl,
+        });
+
+        // Ramadan counter (single source of truth: special-days.json -> umalqura fallback)
+        if (ramadanCounterEl) {
+            if (features.ramadanCounter && ramadanInfo) {
+                ramadanCounterEl.hidden = false;
+                ramadanCounterEl.textContent = ramadanInfo.text;
+            } else {
+                ramadanCounterEl.hidden = true;
+                ramadanCounterEl.textContent = "";
+            }
+        }
+
+        // Qibla & Imsakiye button
+        renderQibla(qiblaEl, getCity(), features.qibla);
+        if (imsakiyeBtn) {
+            imsakiyeBtn.hidden = !features.imsakiye;
+        }
+        if (utilityBarEl) {
+            utilityBarEl.hidden = !features.qibla && !features.imsakiye;
+        }
+
+        // Daily verse
+        if (features.dailyVerse) {
+            try {
+                if (!cachedVerses) cachedVerses = await loadVersesData();
+                const verse = pickDailyVerse(cachedVerses, dateKey);
+                renderDailyVerse(dailyVerseEl, verse, true);
+            } catch {
+                renderDailyVerse(dailyVerseEl, null, false);
+            }
+        } else {
+            renderDailyVerse(dailyVerseEl, null, false);
         }
     }
 
@@ -117,6 +195,9 @@ import { getPreferences } from "./storage.js";
         setLastDateKey(formatDateForLookup(now));
         lastTickDate = now;
 
+        updateDateLine(now);
+        renderOptionalFeatures(now);
+
         try {
             const [todayRes, tomorrowRes] = await Promise.all([
                 resolveTimings(getCalendar(), getCity(), now, {
@@ -135,7 +216,7 @@ import { getPreferences } from "./storage.js";
             setTomorrowTimings(tomorrowRes ? tomorrowRes.timings : todayRes.timings);
             setSourceStatus(todayRes.status);
 
-            if (dateInfoEl) dateInfoEl.textContent = formatDisplayDate(now);
+            updateDateLine(now);
             updateCalendarDescription(todayRes.status);
             renderPrayerTimes(prayerTimesEl, todayRes.timings, now);
             showCountdown();
@@ -149,20 +230,27 @@ import { getPreferences } from "./storage.js";
 
     async function bootstrap() {
         const prefs = await getPreferences();
-        if (prefs.city) setCity(prefs.city);
-        if (prefs.calendar) setCalendar(prefs.calendar);
+        setCity(prefs.city);
+        setCalendar(prefs.calendar);
+        setTheme(prefs.theme);
+        setFeatures(prefs.features);
+        applyTheme(prefs.theme);
 
         populateCities();
         if (calendarSelect) calendarSelect.value = getCalendar();
 
         initSettingsController();
+        initImsakiyeDrawer({ getActiveCity: getCity, getActiveCalendar: getCalendar });
+
         window.addEventListener("settings-changed", () => init());
+        window.addEventListener("features-changed", () => renderOptionalFeatures(new Date()));
 
         if (retryBtn) {
             retryBtn.addEventListener("click", () => init());
         }
 
         document.addEventListener("visibilitychange", () => {
+            document.body.classList.toggle("animations-paused", document.hidden);
             if (!document.hidden) {
                 const now = new Date();
                 if (getLastDateKey() && getLastDateKey() !== formatDateForLookup(now)) {
@@ -174,6 +262,15 @@ import { getPreferences } from "./storage.js";
         });
 
         await init();
+
+        if (prefs.features.autoLocation) {
+            detectCityFromGeolocation().then(async (res) => {
+                if (res.ok && res.city !== getCity()) {
+                    await handleCitySelection(res.city);
+                    window.dispatchEvent(new CustomEvent("city-synced"));
+                }
+            });
+        }
     }
 
     bootstrap();

@@ -71,6 +71,19 @@ export async function removeItem(key) {
 
 export function clearMemoryStorage() {
     memoryStore.clear();
+    const webStorage = getWebStorage();
+    if (webStorage) {
+        try {
+            const toRemove = [];
+            for (let i = 0; i < webStorage.length; i += 1) {
+                const k = webStorage.key(i);
+                if (k && k.startsWith(WEB_STORAGE_PREFIX)) toRemove.push(k);
+            }
+            for (const k of toRemove) webStorage.removeItem(k);
+        } catch {
+            // ignore
+        }
+    }
 }
 
 export async function getAllStorageItems() {
@@ -119,12 +132,55 @@ export async function clearPrayerCaches() {
     }
 }
 
+export const DEFAULT_PREFERENCES = {
+    city: "Adana",
+    calendar: "diyanet",
+    theme: "dark",
+    features: {
+        dailyVerse: true,
+        specialDays: true,
+        ramadanCounter: true,
+        qibla: false,
+        imsakiye: true,
+        autoLocation: false,
+    },
+};
+
+export function migratePreferences(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const rawFeatures = src.features && typeof src.features === "object" ? src.features : {};
+    return {
+        city: typeof src.city === "string" && src.city.trim() ? src.city : DEFAULT_PREFERENCES.city,
+        calendar: src.calendar === "suleymaniye" || src.calendar === "diyanet" ? src.calendar : DEFAULT_PREFERENCES.calendar,
+        theme: src.theme === "dark" || src.theme === "light" || src.theme === "system" ? src.theme : DEFAULT_PREFERENCES.theme,
+        features: {
+            dailyVerse: typeof rawFeatures.dailyVerse === "boolean" ? rawFeatures.dailyVerse : DEFAULT_PREFERENCES.features.dailyVerse,
+            specialDays: typeof rawFeatures.specialDays === "boolean" ? rawFeatures.specialDays : DEFAULT_PREFERENCES.features.specialDays,
+            ramadanCounter: typeof rawFeatures.ramadanCounter === "boolean" ? rawFeatures.ramadanCounter : DEFAULT_PREFERENCES.features.ramadanCounter,
+            qibla: typeof rawFeatures.qibla === "boolean" ? rawFeatures.qibla : DEFAULT_PREFERENCES.features.qibla,
+            imsakiye: typeof rawFeatures.imsakiye === "boolean" ? rawFeatures.imsakiye : DEFAULT_PREFERENCES.features.imsakiye,
+            autoLocation: typeof rawFeatures.autoLocation === "boolean" ? rawFeatures.autoLocation : DEFAULT_PREFERENCES.features.autoLocation,
+        },
+    };
+}
+
 export async function getPreferences() {
-    return (await getItem("preferences")) || {};
+    const raw = await getItem("preferences");
+    return migratePreferences(raw);
 }
 
 export async function setPreferences(prefs) {
-    await setItem("preferences", prefs);
+    const current = await getPreferences();
+    const next = migratePreferences({
+        ...current,
+        ...(prefs || {}),
+        features: {
+            ...current.features,
+            ...(prefs?.features || {}),
+        },
+    });
+    await setItem("preferences", next);
+    return next;
 }
 
 export async function getPrayerCache(cacheKey) {

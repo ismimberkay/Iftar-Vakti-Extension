@@ -2,7 +2,7 @@
 
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)](#installation)
 [![Offline Data](https://img.shields.io/badge/S%C3%BCleymaniye-81%20Provinces%20(2026--2031)-2ea44f)](#data-sources)
-[![Tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen)](#tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p align="center">
@@ -22,7 +22,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 ## Quick Navigation
 
-**For Users:** [Installation](#installation) · [Features](#features) · [Data Sources](#data-sources) · [Permissions & Privacy](#permissions--privacy)
+**For Users:** [Installation](#installation) · [Features](#features) · [Data Sources](#data-sources) · [Permissions & Privacy](#permissions--privacy) · [Roadmap](#roadmap)
 
 **For Developers:** [Manual Verification Checklist](#manual-verification-checklist) · [Data Pipeline](#data-pipeline-maintenance-only) · [Tests](#tests) · [Project Structure](#project-structure) · [License](#license)
 
@@ -56,7 +56,15 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 | **Daily Prayer Table** | Full daily prayer schedule displayed directly beneath the countdown on every new tab. |
 | **Dual Calendar Switcher** | Top-right toggle between **Süleymaniye** (offline Ramadan dataset) and **Diyanet** (AlAdhan API with local caching), including a first-selection info modal. |
 | **Automatic Fallback** | Outside Ramadan, Süleymaniye mode automatically falls back to Diyanet times with a clear status indicator. |
-| **Settings & Manual Entry** | Switch cities across all 81 Turkish provinces, clear cached API data, or import/enter custom schedules. |
+| **Toolbar Badge** | During Ramadan, shows remaining time to the next iftar (`2s` for ≥1h, minutes for <1h, highlighted in the last 15 minutes) with a Turkish tooltip; outside Ramadan, shows days remaining until the next Ramadan (`45g`, tooltip `"Ramazan'a 45 gün"`). Clicking opens a new tab. |
+| **Themes** | **Koyu** (default dark navy), **Açık** (warm off-white), and **Sistem** (`prefers-color-scheme`), applied without flash on load. |
+| **Automatic Location** | Optional one-shot or automatic province detection via `navigator.geolocation` mapped offline to the nearest of the 81 Turkish provinces. |
+| **Daily Verse (Günün Ayeti)** | Deterministic daily Turkish Quran verse from bundled offline QuranEnc data (toggleable, default ON). |
+| **Special Days & Hijri Date** | Displays the Hijri date and subtle themed greetings on Kandil nights, Kadir Gecesi, Ramadan start, Eid (Bayram), Hicri Yılbaşı, and Aşure (2026–2031 offline table, toggleable, default ON). |
+| **Ramadan Day Counter** | Quiet single-line Ramadan progress indicator during Ramadan (toggleable, default ON). |
+| **Qibla Direction** | Offline great-circle Qibla bearing and minimal compass for the active province (toggleable, default OFF). |
+| **Imsakiye Drawer** | Monthly or full-Ramadan schedule drawer with today highlighted, past days dimmed, and print-friendly layout (toggleable, default ON). |
+| **Settings & Manual Entry** | Switch themes, toggle every optional feature live without reload, switch cities across all 81 Turkish provinces, clear cached API data, or import/enter custom schedules. |
 | **Zero-Tracking Architecture** | No analytics, no ads, no accounts—built with vanilla JavaScript and Manifest V3. |
 
 ---
@@ -65,8 +73,15 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 | Source | Coverage | Network Usage |
 | :--- | :--- | :--- |
-| **Süleymaniye (Bundled)** | 81 Turkish provinces, Ramadan `2026–2031` | **Offline** (zero network calls) |
+| **Süleymaniye (Bundled)** | 81 Turkish provinces, 6 Ramadan seasons: `1447` (Feb–Mar 2026) through `1452` (Dec 2030 – Jan 2031) | **Offline** (zero network calls) |
 | **Diyanet Method (AlAdhan API)** | Year-round monthly prayer times | Fetched once per month from `api.aladhan.com` and cached locally |
+| **Daily Verse (QuranEnc)** | Bundled Turkish Quran verses (`turkish_shahin`, Dr. Ali Özek ve Heyet, v1.0.1) | **Offline** (zero network calls) |
+| **Special Days (Diyanet)** | Bundled religious days (`2026–2031`, with `Intl` `islamic-umalqura` fallback for late 2030/2031 Ramadan starts) | **Offline** (zero network calls) |
+
+> **Note:** Bundled Süleymaniye data covers 6 Ramadan seasons from 2026 (`1447`) through Dec 2030–Jan 2031 (`1452`, stored across `data/suleymaniye/2026`–`2031`). It does **not** include December 2031 (Ramadan `1453`, Dec 2031–Jan 2032) and will need to be extended before December 2031.
+
+* **QuranEnc Attribution:** Daily verse translations are sourced unaltered from [QuranEnc.com](https://quranenc.com) (*Turkish Translation - Dr. Ali Ozek and others*, key `turkish_shahin`, version `1.0.1`).
+* **Bundled Fonts (SIL Open Font License 1.1):** **Manrope** (500/700/800), **Cormorant Garamond** (600 italic), and **Amiri** (700) are bundled locally under `css/fonts/` via Fontsource (zero runtime CDN requests); OFL license files are included in `css/fonts/`.
 
 ---
 
@@ -74,11 +89,19 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 | Permission | Purpose |
 | :--- | :--- |
-| `storage` | Stores user preferences, Diyanet API cache, and manual entries in `chrome.storage.local` |
+| `storage` | Stores user preferences, feature toggles, Diyanet API cache, and manual entries in `chrome.storage.local` |
+| `alarms` | Periodically refreshes the toolbar iftar countdown badge every minute in the background service worker (offline cache/bundle only) |
+| `geolocation` | Used only when the user enables **Konumu otomatik algıla** or clicks **Konumumu bul**, mapped offline to the nearest of the 81 Turkish provinces without sending coordinates to any server |
 | `https://api.aladhan.com/*` | Fetches monthly prayer times when using the Diyanet method |
 
-* Bundled Süleymaniye data works completely offline and requires no network access.
+* Bundled Süleymaniye, QuranEnc, special-days, and province coordinate datasets work completely offline and require no network access.
 * No personal data or browsing history is collected or transmitted.
+
+---
+
+## Roadmap
+
+* **Worldwide city support is coming** (Tüm dünya şehirleri) — expanding beyond Turkey's 81 provinces.
 
 ---
 
@@ -112,7 +135,7 @@ node convert-suleymaniye.js --input raw --out ..\data\suleymaniye
 
 ## Tests
 
-`tests/*.test.html` runs via headless Edge (**27/27 passing**), alongside `tests/suleymaniye-index.test.js`.
+`tests/*.test.html` runs via headless Edge (**36/36 passing** — 5/5 date-time, 6/6 countdown, 8/8 provider, 8/8 settings, 9/9 features), alongside `tests/suleymaniye-index.test.js` (**passing**).
 
 ---
 
@@ -125,20 +148,33 @@ node convert-suleymaniye.js --input raw --out ..\data\suleymaniye
 Iftar-Vakti-Extension/
 ├── manifest.json             # Chrome Manifest V3 definition
 ├── index.html                # New Tab page
-├── styles.css                # Styling
-├── data/suleymaniye/         # Bundled offline datasets (2026–2031, 81 provinces)
+├── favicon.svg               # SVG favicon
+├── css/
+│   ├── fonts/                # Bundled woff2 fonts (Manrope, Cormorant Garamond, Amiri) + OFL licenses
+│   ├── themes.css            # @font-face, Dark/Light & special-day theme tokens
+│   ├── base.css              # Reset, layout, selectors, countdown & prayer table
+│   └── components.css        # Settings, toggles, festive animations, verse & imsakiye
+├── icons/                    # Extension toolbar icons (16, 32, 48, 128 PNG)
+├── data/
+│   ├── suleymaniye/          # Bundled offline datasets (2026–2031, 81 provinces)
+│   ├── quran/tr-verses.json  # Bundled QuranEnc Turkish verses (offline)
+│   └── special-days.json     # Bundled 2026–2031 religious days (offline)
 ├── src/
+│   ├── background/           # MV3 service worker (background.js) & badge formatting (badge.js)
+│   ├── features/             # daily-verse, special-days, festive-bg, ramadan-counter, qibla, imsakiye, location
 │   ├── providers/            # Süleymaniye & Diyanet providers
 │   ├── settings/             # Settings, import, and manual entry controllers
+│   ├── theme-boot.js         # Synchronous pre-paint theme loader
+│   ├── theme.js              # Theme switching & localStorage mirror
 │   ├── main.js               # Entry point
 │   ├── countdown.js          # Countdown logic
 │   ├── prayer-renderer.js    # Daily schedule rendering
-│   ├── cities.js             # Province list
-│   ├── date-time.js          # Date/time helpers
+│   ├── cities.js             # 81 provinces with coordinates
+│   ├── date-time.js          # Date/time & Hijri formatting helpers
 │   ├── state.js / storage.js # State & chrome.storage.local wrapper
 │   └── validation.js         # Input validation
-├── tests/                    # Browser & index tests (27 passing)
-├── tools/                    # Offline dataset scraper & converter
+├── tests/                    # Browser & index tests (36 browser tests)
+├── tools/                    # Offline dataset scraper, converter & QuranEnc fetcher
 └── LICENSE
 ```
 

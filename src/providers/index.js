@@ -17,6 +17,7 @@ export async function resolveTimings(calendar, city, date = new Date(), options 
         }
 
         const fallbackResult = await resolveDiyanet(city, date, options);
+        if (!fallbackResult) return null;
         return {
             date: dateKey,
             city,
@@ -29,6 +30,7 @@ export async function resolveTimings(calendar, city, date = new Date(), options 
     }
 
     const diyanetResult = await resolveDiyanet(city, date, options);
+    if (!diyanetResult) return null;
     return {
         date: dateKey,
         city,

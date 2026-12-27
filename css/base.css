@@ -1,0 +1,327 @@
+/* ── Reset & Base Layout ── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  position: relative;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ── Inline SVG Sprite ── */
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ── Focus Accessibility ── */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Top-right Selectors ── */
+.selectors {
+  position: absolute;
+  top: 28px;
+  right: 36px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 2;
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selector-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.selector-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 36px 8px 14px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s, border-color 0.2s;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.selector-group select::-ms-expand {
+  display: none;
+}
+
+.selector-group select::picker-icon {
+  display: none;
+}
+
+.selector-group select:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.selector-group select:focus {
+  border-color: var(--border-strong);
+}
+
+.selector-group select option {
+  background-color: var(--surface-color);
+  color: var(--text-primary);
+}
+
+/* ── Main Countdown ── */
+.countdown-container {
+  text-align: center;
+  animation: fadeIn 0.6s ease-out;
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#countdown {
+  font-size: clamp(80px, 15vw, 200px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 60px var(--countdown-glow);
+}
+
+#label {
+  font-size: clamp(16px, 2.5vw, 28px);
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-top: 16px;
+  color: var(--text-secondary);
+}
+
+/* ── Prayer Times Table ── */
+.prayer-times {
+  margin-top: 36px;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+
+.prayer-time-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 22px;
+  position: relative;
+  cursor: default;
+}
+
+.prayer-time-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 50%;
+  width: 1px;
+  background-color: var(--divider-color);
+}
+
+.prayer-time-item .time-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 2px;
+}
+
+.prayer-time-item .time-sublabel {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-faint);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  text-transform: none;
+}
+
+.prayer-time-item .time-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-time-item.active .time-label,
+.prayer-time-item.active .time-sublabel,
+.prayer-time-item.active .time-value {
+  color: var(--accent-color);
+}
+
+.prayer-time-item .tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--tooltip-bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+  line-height: 1.5;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.prayer-time-item .tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--tooltip-bg);
+}
+
+.prayer-time-item:hover .tooltip {
+  opacity: 1;
+}
+
+/* ── Footer Info ── */
+#calendar-description {
+  position: absolute;
+  bottom: 60px;
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 600px;
+  text-align: center;
+  line-height: 1.5;
+  padding: 0 20px;
+  z-index: 2;
+}
+
+#source-status {
+  position: absolute;
+  bottom: 42px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-faint);
+  z-index: 2;
+}
+
+#date-info {
+  position: absolute;
+  bottom: 24px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  z-index: 2;
+}
+
+/* ── Error & Loading States ── */
+#error {
+  display: none;
+  text-align: center;
+  animation: fadeIn 0.6s ease-out;
+  position: relative;
+  z-index: 2;
+}
+
+#error .error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+#error .error-message {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+#error .retry-btn {
+  margin-top: 20px;
+  padding: 10px 28px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+#error .retry-btn:hover {
+  background-color: var(--surface-hover);
+}
+
+.loading #countdown {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}

@@ -93,3 +93,37 @@ export async function resolveTimings(city, date = new Date()) {
 
     return null;
 }
+
+export async function getSuleymaniyeYearDays(city, year) {
+    const slug = getCitySlug(city);
+    const cacheKey = `${year}:${slug}`;
+    let daysMap = await getPackagedCache(cacheKey);
+
+    if (!daysMap) {
+        const fileName = `data/suleymaniye/${year}/${slug}.json`;
+        const hasExtensionRuntime =
+            typeof globalThis.chrome !== "undefined" && typeof globalThis.chrome?.runtime?.getURL === "function";
+        if (hasExtensionRuntime || typeof globalThis.location !== "undefined") {
+            try {
+                const url = hasExtensionRuntime ? globalThis.chrome.runtime.getURL(fileName) : `./${fileName}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    daysMap = data?.days || data;
+                    if (daysMap && typeof daysMap === "object") {
+                        await setPackagedCache(cacheKey, daysMap);
+                    }
+                }
+            } catch {
+                daysMap = null;
+            }
+        }
+    }
+
+    if (!daysMap || typeof daysMap !== "object") return null;
+    const normalized = {};
+    for (const [dateKey, row] of Object.entries(daysMap)) {
+        normalized[dateKey] = normalizeSuleymaniyeDay(row);
+    }
+    return normalized;
+}

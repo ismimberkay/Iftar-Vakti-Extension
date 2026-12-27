@@ -96,6 +96,10 @@ export async function resolveTimings(city, date = new Date(), options = {}) {
                 offline: true,
             },
         };
+        if (options.offlineOnly) {
+            return staleResult;
+        }
+
         if (typeof options.onImmediate === "function") {
             options.onImmediate(staleResult);
         }
@@ -119,6 +123,10 @@ export async function resolveTimings(city, date = new Date(), options = {}) {
         return staleResult;
     }
 
+    if (options.offlineOnly) {
+        return null;
+    }
+
     const fresh = await fetchAndCache(city, year, month, cacheKey);
     if (!fresh.days[dateKey]) {
         throw new Error(`${city} için ${dateKey} tarihli Diyanet verisi bulunamadı.`);
@@ -132,4 +140,20 @@ export async function resolveTimings(city, date = new Date(), options = {}) {
             offline: false,
         },
     };
+}
+
+export async function getDiyanetMonthDays(city, year, month) {
+    const slug = getCitySlug(city);
+    const cacheKey = `${year}-${String(month).padStart(2, "0")}:${slug}`;
+    const cached = await getPrayerCache(cacheKey);
+    if (cached?.days && Date.now() - (cached.fetchedAt || 0) < CACHE_TTL_MS) {
+        return cached.days;
+    }
+    try {
+        const fresh = await fetchAndCache(city, year, month, cacheKey);
+        return fresh.days;
+    } catch (err) {
+        if (cached?.days) return cached.days;
+        throw err;
+    }
 }

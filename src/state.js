@@ -1,6 +1,10 @@
+import { DEFAULT_PREFERENCES } from "./storage.js";
+
 const appState = {
-    city: "Adana",
-    calendar: "diyanet",
+    city: DEFAULT_PREFERENCES.city,
+    calendar: DEFAULT_PREFERENCES.calendar,
+    theme: DEFAULT_PREFERENCES.theme,
+    features: { ...DEFAULT_PREFERENCES.features },
     todayTimings: null,
     tomorrowTimings: null,
     sourceStatus: null,
@@ -21,6 +25,22 @@ export function getCalendar() {
 
 export function setCalendar(calendar) {
     appState.calendar = calendar;
+}
+
+export function getTheme() {
+    return appState.theme;
+}
+
+export function setTheme(theme) {
+    appState.theme = theme;
+}
+
+export function getFeatures() {
+    return { ...appState.features };
+}
+
+export function setFeatures(features) {
+    appState.features = { ...DEFAULT_PREFERENCES.features, ...(features || {}) };
 }
 
 export function getTodayTimings() {

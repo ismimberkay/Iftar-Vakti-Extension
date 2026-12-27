@@ -54,3 +54,37 @@ export function formatDisplayDate(date = new Date()) {
         year: "numeric",
     });
 }
+
+const HIJRI_MONTHS_TR = [
+    "Muharrem",
+    "Safer",
+    "Rebiülevvel",
+    "Rebiülahir",
+    "Cemaziyelevvel",
+    "Cemaziyelahir",
+    "Recep",
+    "Şaban",
+    "Ramazan",
+    "Şevval",
+    "Zilkade",
+    "Zilhicce",
+];
+
+const hijriDisplayFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+    timeZone: ISTANBUL_TZ,
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+});
+
+export function formatHijriDate(date = new Date()) {
+    const parts = Object.fromEntries(
+        hijriDisplayFmt.formatToParts(date).map((p) => [p.type, p.value])
+    );
+    const day = Number(parts.day);
+    const monthIdx = Number(parts.month) - 1;
+    const year = Number(parts.year);
+    const monthName = HIJRI_MONTHS_TR[monthIdx] || "";
+    if (!day || !monthName || !year) return "";
+    return `${day} ${monthName} ${year}`;
+}

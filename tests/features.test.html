@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Features Tests</title>
+</head>
+<body>
+  <ul id="results"></ul>
+  <pre id="summary"></pre>
+
+  <script type="module">
+    import {
+      formatBadgeState,
+      formatDaysUntilRamadanBadge,
+      getNextIftarTarget,
+      getNextRamadanStartKey,
+    } from "../src/background/badge.js";
+    import { pickDailyVerse } from "../src/features/daily-verse.js";
+    import { findNearestCity } from "../src/features/location.js";
+    import { getQiblaForCity } from "../src/features/qibla.js";
+    import { getRamadanDateRange, getRamadanInfo } from "../src/features/ramadan-counter.js";
+    import { getSpecialDay, loadSpecialDaysData } from "../src/features/special-days.js";
+    import { DEFAULT_PREFERENCES, migratePreferences } from "../src/storage.js";
+
+    const resultsEl = document.getElementById("results");
+    const summaryEl = document.getElementById("summary");
+    const rows = [];
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg);
+    }
+
+    async function runTest(id, fn) {
+      try {
+        await fn();
+        rows.push({ id, status: "PASS", reason: "OK" });
+      } catch (err) {
+        rows.push({ id, status: "FAIL", reason: err.message });
+      }
+    }
+
+    await runTest("F1: En yakın il eşleştirme (İstanbul, Ankara, Van)", () => {
+      const ist = findNearestCity(41.01, 28.97);
+      const ank = findNearestCity(39.92, 32.85);
+      const van = findNearestCity(38.50, 43.38);
+      assert(ist?.city?.name === "İstanbul", `İstanbul bekleniyordu, gelen: ${ist?.city?.name}`);
+      assert(ank?.city?.name === "Ankara", `Ankara bekleniyordu, gelen: ${ank?.city?.name}`);
+      assert(van?.city?.name === "Van", `Van bekleniyordu, gelen: ${van?.city?.name}`);
+    });
+
+    await runTest("F2: Kıble açısı bilinen iller (İstanbul ~152°, Ankara ~160°, Van ~192°)", () => {
+      const ist = getQiblaForCity("İstanbul");
+      const ank = getQiblaForCity("Ankara");
+      const van = getQiblaForCity("Van");
+      assert(ist && Math.abs(ist.degrees - 152) <= 1 && ist.direction === "Güneydoğu", `İstanbul: ${JSON.stringify(ist)}`);
+      assert(ank && Math.abs(ank.degrees - 160) <= 1, `Ankara: ${JSON.stringify(ank)}`);
+      assert(van && Math.abs(van.degrees - 192) <= 2, `Van: ${JSON.stringify(van)}`);
+    });
+
+    await runTest("F3: Ramazan sayacı & badge tek kaynak (Diyanet 1 gün erken, son gün, Bayram 1. gün)", () => {
+      // 2026-02-17 is Sha'ban in umalqura (1 day before umalqura 9/1/1447 on 2026-02-18)
+      const mockSpecial = {
+        days: {
+          "2026-02-17": { name: "Ramazan Başlangıcı", category: "ramazan-start" },
+          "2026-03-19": { name: "Ramazan Bayramı 1. Gün", category: "bayram" },
+          "2027-02-08": { name: "Ramazan Başlangıcı", category: "ramazan-start" },
+        },
+      };
+      const day1Date = new Date("2026-02-17T12:00:00+03:00");
+      const day1 = getRamadanInfo(day1Date, mockSpecial);
+      assert(day1?.day === 1 && day1?.total === 30 && day1.text === "Ramazan'ın 1. günü · 29 gün kaldı",
+        `day1: ${JSON.stringify(day1)}`);
+      const iftarTarget = getNextIftarTarget({ Maghrib: "18:30" }, { Maghrib: "18:31" }, day1Date);
+      const iftarBadge = formatBadgeState(iftarTarget.getTime() - day1Date.getTime());
+      assert(iftarBadge.text === "6s" && iftarBadge.title === "İftara 6 saat 30 dakika",
+        `day1 badge: ${JSON.stringify(iftarBadge)}`);
+
+      const last = getRamadanInfo(new Date("2026-03-18T12:00:00+03:00"), mockSpecial);
+      assert(last?.remaining === 0 && last.text === "Ramazan'ın son günü", `last: ${JSON.stringify(last)}`);
+
+      const bayram1 = getRamadanInfo(new Date("2026-03-19T12:00:00+03:00"), mockSpecial);
+      assert(bayram1 === null, `Bayram 1. gün null olmalı, gelen: ${JSON.stringify(bayram1)}`);
+      const nextStart = getNextRamadanStartKey("2026-03-19", mockSpecial);
+      const bayramBadge = formatDaysUntilRamadanBadge("2026-03-19", nextStart);
+      assert(bayramBadge.text === "326g" && bayramBadge.title === "Ramazan'a 326 gün",
+        `bayramBadge: ${JSON.stringify(bayramBadge)}`);
+    });
+
+    await runTest("F4: Günün ayeti deterministik seçim ve tam kaynak gösterimi", () => {
+      const mockData = {
+        meta: {
+          key: "turkish_shahin",
+          title: "Turkish Translation - Dr. Ali Ozek and others",
+          version: "1.0.1",
+          source: "QuranEnc.com",
+        },
+        surahs: ["Fâtiha", "Bakara", "Âl-i İmrân"],
+        verses: [
+          [1, 1, "Rahmân ve Rahîm olan Allah'ın adıyla."],
+          [2, 152, "Öyle ise siz beni anın ki ben de sizi anayım."],
+          [3, 139, "Gevşeklik göstermeyin, üzüntüye kapılmayın."],
+        ],
+      };
+      const v1 = pickDailyVerse(mockData, "2026-03-01");
+      const v2 = pickDailyVerse(mockData, "2026-03-01");
+      assert(v1 && v2 && v1.text === v2.text && v1.reference === v2.reference, "Aynı gün farklı ayet döndü");
+      assert(
+        v1.attribution === "Kaynak: QuranEnc.com · Dr. Ali Özek ve heyeti · v1.0.1",
+        `Attribution hatalı: ${v1.attribution}`
+      );
+    });
+
+    await runTest("F5: Özel gün araması (Berat Kandili ve sıradan gün)", () => {
+      const mockSpecial = {
+        days: {
+          "2026-02-02": { name: "Berat Kandili", greeting: "Berat Kandiliniz mübarek olsun", category: "kandil" },
+        },
+      };
+      const hit = getSpecialDay("2026-02-02", mockSpecial);
+      const miss = getSpecialDay("2026-02-03", mockSpecial);
+      assert(hit?.category === "kandil" && hit.greeting.includes("Berat"), `hit: ${JSON.stringify(hit)}`);
+      assert(miss === null, `miss null olmalı`);
+    });
+
+    await runTest("F6: Badge metni, tooltip ve iftar sonrası ertesi gün hedefi", () => {
+      const h2m14 = formatBadgeState((2 * 60 + 14) * 60 * 1000);
+      assert(h2m14.text === "2s" && h2m14.title === "İftara 2 saat 14 dakika" && !h2m14.urgent, `h2m14: ${JSON.stringify(h2m14)}`);
+      const m45 = formatBadgeState(45 * 60 * 1000);
+      assert(m45.text === "45" && m45.title === "İftara 45 dakika" && !m45.urgent, `m45: ${JSON.stringify(m45)}`);
+      const m10 = formatBadgeState(10 * 60 * 1000);
+      assert(m10.text === "10" && m10.urgent === true, `m10: ${JSON.stringify(m10)}`);
+
+      const target = getNextIftarTarget(
+        { Maghrib: "18:25" },
+        { Maghrib: "18:26" },
+        new Date("2026-02-20T19:00:00+03:00")
+      );
+      assert(target && target.getUTCDate() === 21, `İftar sonrası ertesi gün hedeflenmedi: ${target}`);
+
+      const noTomorrow = getNextIftarTarget(
+        { Maghrib: "18:25" },
+        null,
+        new Date("2026-02-20T19:00:00+03:00")
+      );
+      assert(noTomorrow === null, `Yarın verisi yokken null dönmeli, gelen: ${noTomorrow}`);
+    });
+
+    await runTest("F8: Ramazan dışı badge bir sonraki Ramazan başlangıcına gün sayar", () => {
+      const special = {
+        days: {
+          "2026-02-19": { name: "Ramazan Başlangıcı", category: "ramazan-start" },
+          "2027-02-08": { name: "Ramazan Başlangıcı", category: "ramazan-start" },
+        },
+      };
+      const nextKey = getNextRamadanStartKey("2026-12-25", special);
+      assert(nextKey === "2027-02-08", `Beklenen 2027-02-08, gelen: ${nextKey}`);
+      const badge = formatDaysUntilRamadanBadge("2026-12-25", nextKey);
+      assert(badge.text === "45g" && badge.title === "Ramazan'a 45 gün", `badge: ${JSON.stringify(badge)}`);
+
+      const none = getNextRamadanStartKey("2027-03-01", special);
+      assert(none === null, `Gelecek Ramazan yokken null dönmeli, gelen: ${none}`);
+      const cleared = formatDaysUntilRamadanBadge("2027-03-01", none);
+      assert(cleared.text === "" && cleared.title === "İftar Vakti", `cleared: ${JSON.stringify(cleared)}`);
+    });
+
+    await runTest("F9: 2030 çift Ramazan (Ocak 2030 ve Aralık 2030 dönemleri ayrı seçilir)", async () => {
+      const special = await loadSpecialDaysData();
+      const janInfo = getRamadanInfo(new Date("2030-01-10T12:00:00+03:00"), special);
+      const janRange = getRamadanDateRange(new Date("2030-01-10T12:00:00+03:00"), special);
+      assert(
+        janInfo?.day === 6 && janInfo?.total === 30 && janRange?.startKey === "2030-01-05" && janRange?.keys.length === 30,
+        `Jan 2030: ${JSON.stringify(janInfo)}`
+      );
+
+      const bayramJan = getRamadanInfo(new Date("2030-02-04T12:00:00+03:00"), special);
+      assert(bayramJan === null, `2030-02-04 Bayram 1. gün null olmalı, gelen: ${JSON.stringify(bayramJan)}`);
+      const nextAfterJan = getNextRamadanStartKey("2030-02-04", special);
+      const badgeAfterJan = formatDaysUntilRamadanBadge("2030-02-04", nextAfterJan);
+      assert(nextAfterJan === "2030-12-26" && badgeAfterJan.text === "325g",
+        `nextAfterJan: ${nextAfterJan}, badge: ${JSON.stringify(badgeAfterJan)}`);
+
+      const decInfo = getRamadanInfo(new Date("2030-12-27T12:00:00+03:00"), special);
+      const decRange = getRamadanDateRange(new Date("2030-12-27T12:00:00+03:00"), special);
+      assert(
+        decInfo?.day === 2 && decInfo?.total === 29 && decRange?.startKey === "2030-12-26" && decRange?.keys.length === 29,
+        `Dec 2030: ${JSON.stringify(decInfo)}`
+      );
+    });
+
+    await runTest("F7: Ayar varsayılan migrasyonu mevcut şehir/takvimi korur", () => {
+      const migrated = migratePreferences({ city: "Tokat", calendar: "suleymaniye" });
+      assert(migrated.city === "Tokat" && migrated.calendar === "suleymaniye", "Mevcut ayarlar kayboldu");
+      assert(migrated.theme === DEFAULT_PREFERENCES.theme, "Varsayılan tema atanmadı");
+      assert(migrated.features.dailyVerse === true && migrated.features.qibla === false && migrated.features.autoLocation === false,
+        `Özellik varsayılanları hatalı: ${JSON.stringify(migrated.features)}`);
+    });
+
+    for (const r of rows) {
+      const li = document.createElement("li");
+      li.textContent = `${r.id} | ${r.status} | ${r.reason}`;
+      resultsEl.appendChild(li);
+    }
+    summaryEl.textContent = rows.map(r => `${r.id}\t${r.status}\t${r.reason}`).join("\n");
+    window.__TEST_DONE__ = true;
+  </script>
+</body>
+</html>

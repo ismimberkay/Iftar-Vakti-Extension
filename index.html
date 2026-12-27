@@ -6,305 +6,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yeni Sekme</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: #0d1b2a;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "San Francisco", Roboto, Helvetica, Arial, sans-serif;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      overflow: hidden;
-      user-select: none;
-      position: relative;
-    }
-
-    /* ── Top-right selectors ── */
-    .selectors {
-      position: absolute;
-      top: 28px;
-      right: 36px;
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .selector-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .selector-group label {
-      font-size: 14px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.55);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-    }
-
-    .selector-group select {
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      color: #ffffff;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 8px 36px 8px 14px;
-      cursor: pointer;
-      outline: none;
-      transition: background-color 0.2s, border-color 0.2s;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-    }
-
-    .selector-group select:hover {
-      background-color: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .selector-group select:focus {
-      border-color: rgba(255, 255, 255, 0.4);
-    }
-
-    .selector-group select option {
-      background-color: #0d1b2a;
-      color: #ffffff;
-    }
-
-    /* ── Main Countdown ── */
-    .countdown-container {
-      text-align: center;
-      animation: fadeIn 0.6s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    #countdown {
-      font-size: clamp(80px, 15vw, 200px);
-      font-weight: 700;
-      letter-spacing: 4px;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 60px rgba(255, 255, 255, 0.08);
-    }
-
-    #label {
-      font-size: clamp(16px, 2.5vw, 28px);
-      font-weight: 700;
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      margin-top: 16px;
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    /* ── Prayer Times Table ── */
-    .prayer-times {
-      margin-top: 36px;
-      display: flex;
-      justify-content: center;
-      gap: 0;
-    }
-
-    .prayer-time-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 14px 22px;
-      position: relative;
-      cursor: default;
-    }
-
-    .prayer-time-item:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 50%;
-      width: 1px;
-      background-color: rgba(255, 255, 255, 0.1);
-    }
-
-    .prayer-time-item .time-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.5);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      margin-bottom: 2px;
-    }
-
-    .prayer-time-item .time-sublabel {
-      font-size: 9px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.3);
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-      text-transform: none;
-    }
-
-    .prayer-time-item .time-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.85);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .prayer-time-item.active .time-label {
-      color: rgba(255, 200, 80, 0.8);
-    }
-
-    .prayer-time-item.active .time-sublabel {
-      color: rgba(255, 200, 80, 0.5);
-    }
-
-    .prayer-time-item.active .time-value {
-      color: #ffc850;
-    }
-
-    /* Tooltip */
-    .prayer-time-item .tooltip {
-      position: absolute;
-      bottom: calc(100% + 10px);
-      left: 50%;
-      transform: translateX(-50%);
-      background-color: rgba(20, 30, 48, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.8);
-      white-space: nowrap;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 10;
-      line-height: 1.5;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-
-    .prayer-time-item .tooltip::after {
-      content: "";
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      border: 6px solid transparent;
-      border-top-color: rgba(20, 30, 48, 0.95);
-    }
-
-    .prayer-time-item:hover .tooltip {
-      opacity: 1;
-    }
-
-    /* ── Calendar Description ── */
-    #calendar-description {
-      position: absolute;
-      bottom: 60px;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.4);
-      max-width: 600px;
-      text-align: center;
-      line-height: 1.5;
-      padding: 0 20px;
-    }
-
-    /* ── Subtle date info at bottom ── */
-    #date-info {
-      position: absolute;
-      bottom: 24px;
-      font-size: 12px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.25);
-      letter-spacing: 1px;
-    }
-
-    /* ── Error State ── */
-    #error {
-      display: none;
-      text-align: center;
-      animation: fadeIn 0.6s ease-out;
-    }
-
-    #error .error-icon {
-      font-size: 48px;
-      margin-bottom: 16px;
-    }
-
-    #error .error-message {
-      font-size: 18px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.7);
-      max-width: 400px;
-      line-height: 1.6;
-    }
-
-    #error .retry-btn {
-      margin-top: 20px;
-      padding: 10px 28px;
-      background-color: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      color: #fff;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    #error .retry-btn:hover {
-      background-color: rgba(255, 255, 255, 0.18);
-    }
-
-    /* ── Loading ── */
-    .loading #countdown {
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 0.3;
-      }
-
-      50% {
-        opacity: 0.6;
-      }
-    }
-  </style>
+  <script src="src/theme-boot.js"></script>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 
 <body class="loading">
+
+  <!-- Inline SVG Symbol Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="icon-hilal" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M40 8a24 24 0 1 0 14 43A20 20 0 0 1 40 8z"/>
+      </symbol>
+      <symbol id="icon-star5" viewBox="0 0 32 32">
+        <path fill="currentColor" d="M16 2.5l3.9 8.2 9 1.2-6.6 6.3 1.7 9-8-4.4-8 4.4 1.7-9-6.6-6.3 9-1.2z"/>
+      </symbol>
+      <symbol id="icon-star8" viewBox="0 0 32 32">
+        <rect x="7" y="7" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="7" y="7" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(45 16 16)"/>
+        <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
+      </symbol>
+      <symbol id="icon-fanus" viewBox="0 0 40 60">
+        <circle cx="20" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="currentColor" d="M15 12h10l3 5H12z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" d="M12 17h16l-2 27H14z"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 17v27M15.5 22c3 3 6 3 9 0"/>
+        <circle cx="20" cy="30" r="2.5" fill="currentColor"/>
+        <path fill="currentColor" d="M13 44h14l-3 7H16z"/>
+        <path fill="currentColor" d="M18 51h4l-2 5z"/>
+      </symbol>
+      <symbol id="icon-kandil" viewBox="0 0 40 52">
+        <path fill="currentColor" d="M20 4c2.8 4.4 4.2 7.5 4.2 10.2a4.2 4.2 0 0 1-8.4 0C15.8 11.5 17.2 8.4 20 4z"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" d="M10 24h20c0 9-4.5 15-10 15s-10-6-10-15z"/>
+        <path fill="currentColor" d="M15 39h10l2 4H13zM12 45h16v3H12z"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 24l4-7M28 24l-4-7"/>
+      </symbol>
+      <symbol id="icon-sparkle" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 1c1.2 6.2 4.8 9.8 11 11-6.2 1.2-9.8 4.8-11 11-1.2-6.2-4.8-9.8-11-11 6.2-1.2 9.8-4.8 11-11z"/>
+      </symbol>
+      <symbol id="icon-mosque" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMax slice">
+        <path fill="currentColor" d="M0 140v-18h140v-12c0-22 22-38 48-38s48 16 48 38v12h36V58l6-22 6 22v64h48v-14c0-26 28-46 62-46s62 20 62 46v14h24V42l7-30 7 30v80h26v-16c0-48 44-84 88-84s88 36 88 84v16h26V42l7-30 7 30v80h24v-14c0-26 28-46 62-46s62 20 62 46v14h48V58l6-22 6 22v64h36v-12c0-22 22-38 48-38s48 16 48 38v12h140v18z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Festive Animated Background Layer -->
+  <div id="festive-bg" class="festive-bg" aria-hidden="true"></div>
 
   <!-- Selectors -->
   <div class="selectors">
@@ -327,10 +76,53 @@
 
   <!-- Settings Overlay -->
   <div id="settings-overlay" class="settings-overlay" hidden>
-    <div class="settings-panel">
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="settings-header">
-        <h2>Ayarlar</h2>
+        <h2 id="settings-title">Ayarlar</h2>
         <button id="settings-close-btn" type="button">Kapat</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>Görünüm</h3>
+        <div class="settings-row">
+          <label><input type="radio" name="settings-theme" value="dark"> Koyu</label>
+          <label><input type="radio" name="settings-theme" value="light"> Açık</label>
+          <label><input type="radio" name="settings-theme" value="system"> Sistem</label>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Özellikler</h3>
+        <div class="settings-toggles">
+          <label class="toggle-row">
+            <span>Günün ayeti</span>
+            <input type="checkbox" role="switch" data-feature="dailyVerse">
+          </label>
+          <label class="toggle-row">
+            <span>Özel günler gözüksün</span>
+            <input type="checkbox" role="switch" data-feature="specialDays">
+          </label>
+          <label class="toggle-row">
+            <span>Ramazan sayacı</span>
+            <input type="checkbox" role="switch" data-feature="ramadanCounter">
+          </label>
+          <label class="toggle-row">
+            <span>Kıble yönü</span>
+            <input type="checkbox" role="switch" data-feature="qibla">
+          </label>
+          <label class="toggle-row">
+            <span>İmsakiye</span>
+            <input type="checkbox" role="switch" data-feature="imsakiye">
+          </label>
+          <label class="toggle-row">
+            <span>Konumu otomatik algıla</span>
+            <input type="checkbox" role="switch" data-feature="autoLocation">
+          </label>
+        </div>
+        <div class="settings-row location-row">
+          <button id="detect-location-btn" type="button">Konumumu bul</button>
+          <span id="location-status" class="location-status" aria-live="polite"></span>
+        </div>
       </div>
 
       <div class="settings-section">
@@ -414,13 +206,41 @@
     </div>
   </div>
 
+  <!-- Imsakiye Drawer -->
+  <div id="imsakiye-backdrop" class="imsakiye-backdrop" hidden>
+    <div class="imsakiye-drawer" role="dialog" aria-modal="true" aria-labelledby="imsakiye-title">
+      <div class="imsakiye-header">
+        <div>
+          <h2 id="imsakiye-title">İmsakiye</h2>
+          <p id="imsakiye-subtitle" class="imsakiye-subtitle"></p>
+        </div>
+        <div class="imsakiye-actions">
+          <button id="imsakiye-print-btn" type="button">Yazdır</button>
+          <button id="imsakiye-close-btn" type="button" aria-label="İmsakiye penceresini kapat">Kapat</button>
+        </div>
+      </div>
+      <div id="imsakiye-body" class="imsakiye-body"></div>
+    </div>
+  </div>
+
   <!-- Countdown -->
   <div class="countdown-container">
+    <div id="special-day-banner" class="special-day-banner" aria-live="polite" hidden></div>
     <div id="countdown">--:--:--</div>
     <div id="label">YÜKLENİYOR...</div>
+    <div id="ramadan-counter" class="ramadan-counter" hidden></div>
 
     <!-- Prayer Times -->
     <div class="prayer-times" id="prayer-times"></div>
+
+    <!-- Utility Bar (Qibla + Imsakiye) -->
+    <div id="utility-bar" class="utility-bar" hidden>
+      <div id="qibla-info" class="qibla-info" hidden></div>
+      <button id="imsakiye-btn" class="imsakiye-trigger" type="button" hidden>İmsakiye</button>
+    </div>
+
+    <!-- Daily Verse -->
+    <aside id="daily-verse" class="daily-verse" aria-label="Günün Ayeti" hidden></aside>
   </div>
 
   <!-- Error -->
