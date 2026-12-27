@@ -1,5 +1,6 @@
-# Iftar Vakti Extension
+# Hilal
 
+[![Version](https://img.shields.io/badge/Version-v2.1.0-blue)](https://github.com/ismimberkay/hilal/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)](#installation)
 [![Offline Data](https://img.shields.io/badge/S%C3%BCleymaniye-81%20Provinces%20(2026--2031)-2ea44f)](#data-sources)
 [![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)](#tests)
@@ -12,11 +13,11 @@
 
 **A Chrome New Tab extension with live iftar, sahur, and daily prayer time countdowns—working completely offline during Ramadan across all 81 Turkish provinces.**
 
-Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled pages. **Iftar Vakti Extension** turns every new tab into a clean, fast countdown backed by bundled offline **Süleymaniye** datasets (`2026–2031`) and cached **Diyanet** (AlAdhan API) prayer times year-round.
+Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled pages. **Hilal** turns every new tab into a clean, fast countdown backed by bundled offline **Süleymaniye** datasets (`2026–2031`) and cached **Diyanet** (AlAdhan API) prayer times year-round.
 
-> **Quick Install:** Clone or [download the repository ZIP](https://github.com/ismimberkay/Iftar-Vakti-Extension/archive/refs/heads/main.zip), extract it, and load it via `chrome://extensions` → **Developer mode** → **Load unpacked**.
+> **Quick Install:** Download [`hilal-v2.1.0.zip`](https://github.com/ismimberkay/hilal/releases/latest) from Releases, extract it, and load it via `chrome://extensions` → **Developer mode** → **Load unpacked**.
 
-**Live Web Preview:** [https://ismimberkay.github.io/Iftar-Vakti-Extension/](https://ismimberkay.github.io/Iftar-Vakti-Extension/) — preview the countdown directly in your browser, or install it as a Chrome New Tab extension.
+**Live Web Preview:** [https://ismimberkay.github.io/hilal/](https://ismimberkay.github.io/hilal/) — preview the countdown directly in your browser, or install it as a Chrome New Tab extension.
 
 ---
 
@@ -38,7 +39,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 ## Installation
 
-1. Clone this repository or click **Code → Download ZIP** and extract it to a permanent folder.
+1. Download `hilal-v2.1.0.zip` from the [Latest Release](https://github.com/ismimberkay/hilal/releases/latest) (or clone this repository) and extract it to a permanent folder.
 2. Open `chrome://extensions` in Google Chrome (or Edge / Brave).
 3. Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted repository folder.
@@ -145,7 +146,7 @@ node convert-suleymaniye.js --input raw --out ..\data\suleymaniye
 <summary><strong>View Folder Layout</strong></summary>
 
 ```text
-Iftar-Vakti-Extension/
+hilal/
 ├── manifest.json             # Chrome Manifest V3 definition
 ├── index.html                # New Tab page
 ├── favicon.svg               # SVG favicon
