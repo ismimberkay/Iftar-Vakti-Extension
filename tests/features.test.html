@@ -15,11 +15,13 @@
       getNextIftarTarget,
       getNextRamadanStartKey,
     } from "../src/background/badge.js";
+    import { formatHijriDate } from "../src/date-time.js";
     import { pickDailyVerse } from "../src/features/daily-verse.js";
     import { findNearestCity } from "../src/features/location.js";
     import { getQiblaForCity } from "../src/features/qibla.js";
     import { getRamadanDateRange, getRamadanInfo } from "../src/features/ramadan-counter.js";
     import { getSpecialDay, loadSpecialDaysData } from "../src/features/special-days.js";
+    import { getSuleymaniyeHijriForDate } from "../src/providers/suleymaniye-provider.js";
     import { DEFAULT_PREFERENCES, migratePreferences } from "../src/storage.js";
 
     const resultsEl = document.getElementById("results");
@@ -185,6 +187,34 @@
         decInfo?.day === 2 && decInfo?.total === 29 && decRange?.startKey === "2030-12-26" && decRange?.keys.length === 29,
         `Dec 2030: ${JSON.stringify(decInfo)}`
       );
+    });
+
+    await runTest("F10: 2026-02-18 Süleymaniye vs Diyanet farkı ve 2030 Hicri hizalama", async () => {
+      const special = await loadSpecialDaysData();
+      const feb18 = new Date("2026-02-18T12:00:00+03:00");
+      const sulHijri = await getSuleymaniyeHijriForDate("Adana", feb18);
+
+      // Diyanet: 2026-02-18 henüz Ramazan değil (30 Şaban 1447)
+      const diyRam = getRamadanInfo(feb18, special);
+      const diyHijri = formatHijriDate(feb18, { specialDaysData: special });
+      assert(diyRam === null, `Diyanet 2026-02-18 null olmalı, gelen: ${JSON.stringify(diyRam)}`);
+      assert(diyHijri === "30 Şaban 1447", `Diyanet hicri beklenen 30 Şaban 1447, gelen: ${diyHijri}`);
+
+      // Süleymaniye: 2026-02-18 Ramazan'ın 1. günü (1 Ramazan 1447)
+      const sulRam = getRamadanInfo(feb18, special, { suleymaniyeHijri: sulHijri });
+      const sulRange = getRamadanDateRange(feb18, special, { suleymaniyeHijri: sulHijri });
+      const sulHijriStr = formatHijriDate(feb18, { suleymaniyeHijri: sulHijri, specialDaysData: special });
+      assert(
+        sulRam?.day === 1 && sulRam?.total === 30 && sulRange?.startKey === "2026-02-18",
+        `Süleymaniye 2026-02-18: ${JSON.stringify(sulRam)}`
+      );
+      assert(sulHijriStr === "1 Ramazan 1447", `Süleymaniye hicri beklenen 1 Ramazan 1447, gelen: ${sulHijriStr}`);
+
+      // 2030 Diyanet Hicri Yılbaşı ve Aşure başlık hizalaması
+      const hijriNewYear = formatHijriDate(new Date("2030-05-03T12:00:00+03:00"), { specialDaysData: special });
+      const asure = formatHijriDate(new Date("2030-05-12T12:00:00+03:00"), { specialDaysData: special });
+      assert(hijriNewYear === "1 Muharrem 1452", `2030-05-03 beklenen 1 Muharrem 1452, gelen: ${hijriNewYear}`);
+      assert(asure === "10 Muharrem 1452", `2030-05-12 beklenen 10 Muharrem 1452, gelen: ${asure}`);
     });
 
     await runTest("F7: Ayar varsayılan migrasyonu mevcut şehir/takvimi korur", () => {

@@ -83,8 +83,36 @@ export function getVerifiedRamadanPeriods(specialDaysData) {
     return periods;
 }
 
-export function getRamadanInfo(date = new Date(), specialDaysData = null) {
+export function getRamadanInfo(date = new Date(), specialDaysData = null, options = {}) {
     const todayKey = formatDateForLookup(date);
+
+    // 0. Süleymaniye takvimi seçiliyse ve paket veride bu günün hicri kaydı varsa onu esas al
+    const sulHijri = options?.suleymaniyeHijri;
+    if (sulHijri && sulHijri[todayKey]) {
+        const [hYear, hMonth] = String(sulHijri[todayKey]).split("-").map(Number);
+        if (hMonth !== 9) return null;
+        const prefix = `${hYear}-09-`;
+        const keys = Object.entries(sulHijri)
+            .filter(([, v]) => String(v).startsWith(prefix))
+            .map(([k]) => k)
+            .sort();
+        if (keys.length > 0) {
+            const idx = keys.indexOf(todayKey);
+            const day = idx >= 0 ? idx + 1 : 1;
+            const total = keys.length;
+            const remaining = Math.max(0, total - day);
+            return {
+                isRamadan: true,
+                day,
+                total,
+                remaining,
+                startKey: keys[0],
+                endExclusiveKey: addDaysToKey(keys[keys.length - 1], 1),
+                keys,
+                text: formatRamadanText(day, remaining),
+            };
+        }
+    }
 
     if (specialDaysData?.days) {
         const periods = getVerifiedRamadanPeriods(specialDaysData);
@@ -139,8 +167,8 @@ export function getRamadanInfo(date = new Date(), specialDaysData = null) {
     };
 }
 
-export function getRamadanDateRange(date = new Date(), specialDaysData = null) {
-    const info = getRamadanInfo(date, specialDaysData);
+export function getRamadanDateRange(date = new Date(), specialDaysData = null, options = {}) {
+    const info = getRamadanInfo(date, specialDaysData, options);
     if (!info) return null;
     return {
         startKey: info.startKey,

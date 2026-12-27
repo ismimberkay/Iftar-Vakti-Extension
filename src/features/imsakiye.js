@@ -1,6 +1,6 @@
 import { ISTANBUL_TZ, formatDateForLookup } from "../date-time.js";
 import { getDiyanetMonthDays } from "../providers/diyanet-provider.js";
-import { getSuleymaniyeYearDays } from "../providers/suleymaniye-provider.js";
+import { getSuleymaniyeHijriForDate, getSuleymaniyeYearDays } from "../providers/suleymaniye-provider.js";
 import { getRamadanDateRange } from "./ramadan-counter.js";
 import { loadSpecialDaysData } from "./special-days.js";
 
@@ -34,7 +34,9 @@ function getDistinctYearMonths(dateKeys) {
 export async function loadImsakiyeRows(calendar, city, now = new Date(), specialDaysData = null) {
     const todayKey = formatDateForLookup(now);
     const specialDays = specialDaysData || (await loadSpecialDaysData().catch(() => null));
-    const ramadanRange = getRamadanDateRange(now, specialDays);
+    const suleymaniyeHijri =
+        calendar === "suleymaniye" ? await getSuleymaniyeHijriForDate(city, now).catch(() => null) : null;
+    const ramadanRange = getRamadanDateRange(now, specialDays, { suleymaniyeHijri });
 
     if (ramadanRange) {
         let daysMap = null;

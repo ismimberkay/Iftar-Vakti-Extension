@@ -9,6 +9,7 @@ import { getRamadanInfo } from "./features/ramadan-counter.js";
 import { applySpecialDay, getSpecialDay, loadSpecialDaysData } from "./features/special-days.js";
 import { renderPrayerTimes } from "./prayer-renderer.js";
 import { resolveTimings } from "./providers/index.js";
+import { getSuleymaniyeHijriForDate } from "./providers/suleymaniye-provider.js";
 import { handleCitySelection, initSettingsController } from "./settings/settings-controller.js";
 import {
     getCalendar,
@@ -91,10 +92,13 @@ import { applyTheme } from "./theme.js";
         }
     }
 
-    function updateDateLine(now) {
+    function updateDateLine(now, suleymaniyeHijri = null) {
         if (!dateInfoEl) return;
         const greg = formatDisplayDate(now);
-        const hijri = formatHijriDate(now);
+        const hijri = formatHijriDate(now, {
+            suleymaniyeHijri,
+            specialDaysData: cachedSpecialDays,
+        });
         dateInfoEl.textContent = hijri ? `${greg} · ${hijri}` : greg;
     }
 
@@ -106,7 +110,14 @@ import { applyTheme } from "./theme.js";
             cachedSpecialDays = await loadSpecialDaysData().catch(() => null);
         }
 
-        const ramadanInfo = getRamadanInfo(now, cachedSpecialDays);
+        const suleymaniyeHijri =
+            getCalendar() === "suleymaniye"
+                ? await getSuleymaniyeHijriForDate(getCity(), now).catch(() => null)
+                : null;
+
+        updateDateLine(now, suleymaniyeHijri);
+
+        const ramadanInfo = getRamadanInfo(now, cachedSpecialDays, { suleymaniyeHijri });
 
         // Special days & Ramadan festive background
         const specialDay = cachedSpecialDays ? getSpecialDay(dateKey, cachedSpecialDays) : null;

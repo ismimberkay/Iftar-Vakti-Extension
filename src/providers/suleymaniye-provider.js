@@ -127,3 +127,49 @@ export async function getSuleymaniyeYearDays(city, year) {
     }
     return normalized;
 }
+
+const hijriYearCache = new Map();
+
+function resolveSuleymaniyeAssetUrl(fileName) {
+    if (typeof globalThis.chrome !== "undefined" && typeof globalThis.chrome?.runtime?.getURL === "function") {
+        return globalThis.chrome.runtime.getURL(fileName);
+    }
+    return new URL(`../../${fileName}`, import.meta.url).href;
+}
+
+export async function getSuleymaniyeYearHijri(city, year) {
+    const slug = getCitySlug(city || "Adana");
+    const key = `${year}:${slug}`;
+    if (hijriYearCache.has(key)) return hijriYearCache.get(key);
+
+    try {
+        const res = await fetch(resolveSuleymaniyeAssetUrl(`data/suleymaniye/${year}/${slug}.json`));
+        if (!res.ok) {
+            hijriYearCache.set(key, null);
+            return null;
+        }
+        const data = await res.json();
+        const hijri = data?.hijri && typeof data.hijri === "object" ? data.hijri : null;
+        hijriYearCache.set(key, hijri);
+        return hijri;
+    } catch {
+        hijriYearCache.set(key, null);
+        return null;
+    }
+}
+
+export async function getSuleymaniyeHijriForDate(city, date = new Date()) {
+    const dateKey = formatDateForLookup(date);
+    const year = Number(dateKey.slice(0, 4));
+    const month = Number(dateKey.slice(5, 7));
+    const years = [year];
+    if (month === 12) years.push(year + 1);
+    else if (month === 1) years.push(year - 1);
+
+    const maps = await Promise.all(years.map((y) => getSuleymaniyeYearHijri(city, y)));
+    const merged = {};
+    for (const m of maps) {
+        if (m) Object.assign(merged, m);
+    }
+    return Object.keys(merged).length > 0 ? merged : null;
+}

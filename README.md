@@ -2,7 +2,7 @@
 
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)](#installation)
 [![Offline Data](https://img.shields.io/badge/S%C3%BCleymaniye-81%20Provinces%20(2026--2031)-2ea44f)](#data-sources)
-[![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)](#tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <p align="center">
@@ -31,7 +31,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 ## Why This Extension?
 
 * **100% offline during Ramadan:** Bundled Süleymaniye JSON datasets cover all **81 Turkish provinces across 6 Ramadan years (`2026–2031`)** with zero network requests.
-* **Year-round automatic fallback:** Outside Ramadan, when Süleymaniye is active, the extension seamlessly falls back to the **Diyanet** method so the next-prayer countdown never stops working.
+* **Year-round automatic fallback:** For dates outside the bundled Süleymaniye dataset, when Süleymaniye is active, the extension seamlessly falls back to the **Diyanet** method so the next-prayer countdown never stops working.
 * **Lightweight & private:** Pure vanilla HTML/CSS/JS on Chrome Manifest V3; preferences, cache, and manual entries stay strictly in `chrome.storage.local` (or `localStorage` in the browser preview).
 
 ---
@@ -55,7 +55,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 | **Live Countdown** | Real-time countdown to iftar and sahur during Ramadan, and to the next prayer time throughout the rest of the year. |
 | **Daily Prayer Table** | Full daily prayer schedule displayed directly beneath the countdown on every new tab. |
 | **Dual Calendar Switcher** | Top-right toggle between **Süleymaniye** (offline Ramadan dataset) and **Diyanet** (AlAdhan API with local caching), including a first-selection info modal. |
-| **Automatic Fallback** | Outside Ramadan, Süleymaniye mode automatically falls back to Diyanet times with a clear status indicator. |
+| **Automatic Fallback** | For dates outside bundled Süleymaniye coverage, Süleymaniye mode automatically falls back to Diyanet times with a clear status indicator. |
 | **Toolbar Badge** | During Ramadan, shows remaining time to the next iftar (`2s` for ≥1h, minutes for <1h, highlighted in the last 15 minutes) with a Turkish tooltip; outside Ramadan, shows days remaining until the next Ramadan (`45g`, tooltip `"Ramazan'a 45 gün"`). Clicking opens a new tab. |
 | **Themes** | **Koyu** (default dark navy), **Açık** (warm off-white), and **Sistem** (`prefers-color-scheme`), applied without flash on load. |
 | **Automatic Location** | Optional one-shot or automatic province detection via `navigator.geolocation` mapped offline to the nearest of the 81 Turkish provinces. |
@@ -109,7 +109,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 * Opening a new tab displays the main countdown and daily prayer times table below it.
 * Selecting **Süleymaniye** from the top-right switcher shows an info modal on first selection.
-* With **Süleymaniye** selected outside Ramadan, the status line falls back to Diyanet automatically.
+* With **Süleymaniye** selected on a date outside the bundled dataset, the status line falls back to Diyanet automatically.
 * With **Süleymaniye** selected during Ramadan (`2026–2031`), the countdown runs entirely offline with zero network requests.
 * With **Diyanet** selected, the first load queries `api.aladhan.com` and subsequent loads read from cache.
 * Changing the city or clearing the cache in **Settings** updates the countdown immediately.
@@ -135,7 +135,7 @@ node convert-suleymaniye.js --input raw --out ..\data\suleymaniye
 
 ## Tests
 
-`tests/*.test.html` runs via headless Edge (**36/36 passing** — 5/5 date-time, 6/6 countdown, 8/8 provider, 8/8 settings, 9/9 features), alongside `tests/suleymaniye-index.test.js` (**passing**).
+`tests/*.test.html` runs via headless Edge (**37/37 passing** — 5/5 date-time, 6/6 countdown, 8/8 provider, 8/8 settings, 10/10 features), alongside `tests/suleymaniye-index.test.js` (**passing**).
 
 ---
 
@@ -173,7 +173,7 @@ Iftar-Vakti-Extension/
 │   ├── date-time.js          # Date/time & Hijri formatting helpers
 │   ├── state.js / storage.js # State & chrome.storage.local wrapper
 │   └── validation.js         # Input validation
-├── tests/                    # Browser & index tests (36 browser tests)
+├── tests/                    # Browser & index tests (37 browser tests)
 ├── tools/                    # Offline dataset scraper, converter & QuranEnc fetcher
 └── LICENSE
 ```

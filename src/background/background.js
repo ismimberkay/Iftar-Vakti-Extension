@@ -8,6 +8,7 @@ import { formatDateForLookup } from "../date-time.js";
 import { getRamadanInfo } from "../features/ramadan-counter.js";
 import { loadSpecialDaysData } from "../features/special-days.js";
 import { resolveTimings } from "../providers/index.js";
+import { getSuleymaniyeHijriForDate } from "../providers/suleymaniye-provider.js";
 import { getPreferences } from "../storage.js";
 
 const ALARM_NAME = "iftar-badge-refresh";
@@ -37,10 +38,28 @@ async function updateBadge() {
     try {
         const now = new Date();
         const todayKey = formatDateForLookup(now);
-        const specialDays = await loadSpecialDaysData().catch(() => null);
-        const ramadan = getRamadanInfo(now, specialDays);
+        const prefs = await getPreferences();
+        const city = prefs.city || "Adana";
+        const calendar = prefs.calendar || "diyanet";
+
+        const [specialDays, suleymaniyeHijri] = await Promise.all([
+            loadSpecialDaysData().catch(() => null),
+            calendar === "suleymaniye" ? getSuleymaniyeHijriForDate(city, now).catch(() => null) : null,
+        ]);
+
+        const ramadan = getRamadanInfo(now, specialDays, { suleymaniyeHijri });
         if (!ramadan) {
-            const nextStartKey = getNextRamadanStartKey(todayKey, specialDays);
+            let nextStartKey = null;
+            if (suleymaniyeHijri) {
+                nextStartKey =
+                    Object.entries(suleymaniyeHijri)
+                        .filter(([k, v]) => k > todayKey && String(v).endsWith("-09-01"))
+                        .map(([k]) => k)
+                        .sort()[0] || null;
+            }
+            if (!nextStartKey) {
+                nextStartKey = getNextRamadanStartKey(todayKey, specialDays);
+            }
             if (!nextStartKey) {
                 await clearBadge();
                 return;
@@ -49,9 +68,6 @@ async function updateBadge() {
             return;
         }
 
-        const prefs = await getPreferences();
-        const city = prefs.city || "Adana";
-        const calendar = prefs.calendar || "diyanet";
         const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
         const [todayRes, tomorrowRes] = await Promise.all([

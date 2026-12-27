@@ -77,14 +77,91 @@ const hijriDisplayFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
     year: "numeric",
 });
 
-export function formatHijriDate(date = new Date()) {
+function parseHijriKeyParts(hijriStr) {
+    const [y, m, d] = String(hijriStr || "").split("-").map(Number);
+    if (!y || !m || !d) return null;
+    return { year: y, month: m, day: d };
+}
+
+function formatHijriFromParts(year, month, day) {
+    const monthName = HIJRI_MONTHS_TR[month - 1] || "";
+    if (!day || !monthName || !year) return "";
+    return `${day} ${monthName} ${year}`;
+}
+
+function parseUtcDayMs(dateKey) {
+    const [y, m, d] = String(dateKey).split("-").map(Number);
+    if (!y || !m || !d) return NaN;
+    return Date.UTC(y, m - 1, d);
+}
+
+function getUmalquraParts(date) {
     const parts = Object.fromEntries(
         hijriDisplayFmt.formatToParts(date).map((p) => [p.type, p.value])
     );
-    const day = Number(parts.day);
-    const monthIdx = Number(parts.month) - 1;
-    const year = Number(parts.year);
-    const monthName = HIJRI_MONTHS_TR[monthIdx] || "";
-    if (!day || !monthName || !year) return "";
-    return `${day} ${monthName} ${year}`;
+    return {
+        year: Number(parts.year),
+        month: Number(parts.month),
+        day: Number(parts.day),
+    };
+}
+
+export function formatHijriDate(date = new Date(), options = {}) {
+    const todayKey = formatDateForLookup(date);
+
+    // 1. Süleymaniye takvimi seçiliyse ve paket veride hicri karşılığı varsa doğrudan onu kullan
+    if (options?.suleymaniyeHijri && options.suleymaniyeHijri[todayKey]) {
+        const parsed = parseHijriKeyParts(options.suleymaniyeHijri[todayKey]);
+        if (parsed) {
+            return formatHijriFromParts(parsed.year, parsed.month, parsed.day);
+        }
+    }
+
+    const base = getUmalquraParts(date);
+
+    // 2. Diyanet özel günler tablosuyla başlık hicri tarihini hizala (±1 gün umalqura farkını giderir)
+    const days = options?.specialDaysData?.days;
+    if (days) {
+        const exact = days[todayKey];
+        const shiftedYear = getUmalquraParts(new Date(date.getTime() + 2 * 24 * 60 * 60 * 1000)).year;
+
+        if (exact?.name === "Hicri Yılbaşı") {
+            return formatHijriFromParts(shiftedYear, 1, 1);
+        }
+        if (exact?.name === "Aşure Günü") {
+            return formatHijriFromParts(shiftedYear, 1, 10);
+        }
+        if (exact?.name === "Ramazan Bayramı 1. Gün") {
+            return formatHijriFromParts(shiftedYear, 10, 1);
+        }
+
+        // Doğrulanmış Diyanet Ramazan başlangıçlarına göre gün hizalaması
+        const todayMs = parseUtcDayMs(todayKey);
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const starts = Object.entries(days)
+            .filter(([, v]) => v?.category === "ramazan-start" && !v.fallback)
+            .map(([k]) => k);
+        const bayram1s = Object.entries(days)
+            .filter(([, v]) => v?.name === "Ramazan Bayramı 1. Gün")
+            .map(([k]) => k);
+
+        for (const startKey of starts) {
+            const startMs = parseUtcDayMs(startKey);
+            const diff = Math.round((todayMs - startMs) / DAY_MS);
+            const endKey = bayram1s.find((bk) => {
+                const len = Math.round((parseUtcDayMs(bk) - startMs) / DAY_MS);
+                return len >= 28 && len <= 31;
+            });
+            const total = endKey ? Math.round((parseUtcDayMs(endKey) - startMs) / DAY_MS) : 30;
+
+            if (diff >= 0 && diff < total) {
+                return formatHijriFromParts(shiftedYear, 9, diff + 1);
+            }
+            if (diff === -1 && base.month === 9 && base.day === 1) {
+                return formatHijriFromParts(base.year, 8, 30);
+            }
+        }
+    }
+
+    return formatHijriFromParts(base.year, base.month, base.day);
 }
