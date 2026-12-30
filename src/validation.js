@@ -77,7 +77,10 @@ export function validateTimings(obj) {
     for (const key of order) {
         const val = resolved[key];
         if (!val) continue;
-        const mins = toMinutes(val);
+        let mins = toMinutes(val);
+        if (key === "YatsiSonu" && mins < prevMin && resolved.Imsak && mins < toMinutes(resolved.Imsak)) {
+            mins += 1440;
+        }
         if (mins < prevMin) {
             return { valid: false, error: `Kronolojik sıra hatası: ${prevName} > ${key}.` };
         }

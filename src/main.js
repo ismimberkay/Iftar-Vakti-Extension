@@ -58,6 +58,7 @@ import { applyTheme } from "./theme.js";
     let lastActiveLabel = "";
     let cachedVerses = null;
     let cachedSpecialDays = null;
+    let initSeq = 0;
 
     function populateCities() {
         if (!citySelect) return;
@@ -196,6 +197,7 @@ import { applyTheme } from "./theme.js";
     }
 
     async function init() {
+        const seq = ++initSeq;
         if (tickInterval) {
             clearInterval(tickInterval);
             tickInterval = null;
@@ -213,6 +215,7 @@ import { applyTheme } from "./theme.js";
             const [todayRes, tomorrowRes] = await Promise.all([
                 resolveTimings(getCalendar(), getCity(), now, {
                     onImmediate: (stale) => {
+                        if (seq !== initSeq) return;
                         setTodayTimings(stale.timings);
                         setSourceStatus(stale.status);
                         renderPrayerTimes(prayerTimesEl, stale.timings, now);
@@ -222,19 +225,22 @@ import { applyTheme } from "./theme.js";
                 }),
                 resolveTimings(getCalendar(), getCity(), tomorrow).catch(() => null),
             ]);
+            if (seq !== initSeq) return;
 
             setTodayTimings(todayRes.timings);
             setTomorrowTimings(tomorrowRes ? tomorrowRes.timings : todayRes.timings);
             setSourceStatus(todayRes.status);
 
-            updateDateLine(now);
             updateCalendarDescription(todayRes.status);
             renderPrayerTimes(prayerTimesEl, todayRes.timings, now);
             showCountdown();
 
             tick();
+            if (seq !== initSeq) return;
+            if (tickInterval) clearInterval(tickInterval);
             tickInterval = setInterval(tick, 1000);
         } catch (err) {
+            if (seq !== initSeq) return;
             showError(err?.message);
         }
     }

@@ -16,7 +16,7 @@ const ALARM_NAME = "iftar-badge-refresh";
 async function clearBadge() {
     if (!globalThis.chrome?.action) return;
     await globalThis.chrome.action.setBadgeText({ text: "" });
-    await globalThis.chrome.action.setTitle({ title: "İftar Vakti" });
+    await globalThis.chrome.action.setTitle({ title: "Hilal" });
 }
 
 async function applyBadge(badge) {
@@ -120,8 +120,14 @@ if (globalThis.chrome?.alarms?.onAlarm) {
 }
 
 if (globalThis.chrome?.storage?.onChanged) {
-    globalThis.chrome.storage.onChanged.addListener(() => {
-        updateBadge();
+    globalThis.chrome.storage.onChanged.addListener((changes) => {
+        if (!changes || typeof changes !== "object") return;
+        const relevant = Object.keys(changes).some(
+            (key) => key === "preferences" || key.startsWith("manual:") || key.startsWith("prayer-cache:")
+        );
+        if (relevant) {
+            updateBadge();
+        }
     });
 }
 
@@ -132,6 +138,3 @@ if (globalThis.chrome?.action?.onClicked) {
         }
     });
 }
-
-ensureAlarm();
-updateBadge();

@@ -1,4 +1,5 @@
 import { getCitySlug } from "../cities.js";
+import { formatDateForLookup } from "../date-time.js";
 import { getManualTimings, getPackagedCache, setManualTimings } from "../storage.js";
 import { validateDate, validateHHmm, validateTimings } from "../validation.js";
 
@@ -130,7 +131,7 @@ export function initManualEntryController({ getActiveCity, onDataChanged }) {
 
     const refreshTable = async () => {
         if (!monthInput || !tableContainer) return;
-        const ym = monthInput.value || new Date().toISOString().slice(0, 7);
+        const ym = monthInput.value || formatDateForLookup(new Date()).slice(0, 7);
         monthInput.value = ym;
         const res = await renderMonthlyTable({
             container: tableContainer,
@@ -182,7 +183,7 @@ export function initManualEntryController({ getActiveCity, onDataChanged }) {
 
     if (saveTableBtn) {
         saveTableBtn.addEventListener("click", async () => {
-            const ym = monthInput?.value || new Date().toISOString().slice(0, 7);
+            const ym = monthInput?.value || formatDateForLookup(new Date()).slice(0, 7);
             const res = await saveModifiedTableRows({
                 container: tableContainer,
                 city: getActiveCity(),

@@ -20,7 +20,7 @@ export function formatBadgeState(remainingMs) {
     if (typeof remainingMs !== "number" || !Number.isFinite(remainingMs) || remainingMs <= 0) {
         return {
             text: "",
-            title: "İftar Vakti",
+            title: "Hilal",
             color: NORMAL_COLOR,
             urgent: false,
         };
@@ -78,11 +78,11 @@ function parseUtcDayMs(dateKey) {
 
 export function formatDaysUntilRamadanBadge(todayKey, nextStartKey) {
     if (!todayKey || !nextStartKey) {
-        return { text: "", title: "İftar Vakti", color: NORMAL_COLOR, urgent: false };
+        return { text: "", title: "Hilal", color: NORMAL_COLOR, urgent: false };
     }
     const diffDays = Math.round((parseUtcDayMs(nextStartKey) - parseUtcDayMs(todayKey)) / DAY_MS);
     if (!Number.isFinite(diffDays) || diffDays <= 0) {
-        return { text: "", title: "İftar Vakti", color: NORMAL_COLOR, urgent: false };
+        return { text: "", title: "Hilal", color: NORMAL_COLOR, urgent: false };
     }
     return {
         text: `${diffDays}g`,

@@ -53,7 +53,7 @@ Most prayer-time extensions rely on flaky remote scrapers or cluttered ad-filled
 
 | Area | Capability |
 | :--- | :--- |
-| **Live Countdown** | Real-time countdown to iftar and sahur during Ramadan, and to the next prayer time throughout the rest of the year. |
+| **Live Countdown** | Real-time countdown to iftar and sahur/imsak year-round (including seher and imsak stages when Süleymaniye data is active). |
 | **Daily Prayer Table** | Full daily prayer schedule displayed directly beneath the countdown on every new tab. |
 | **Dual Calendar Switcher** | Top-right toggle between **Süleymaniye** (offline Ramadan dataset) and **Diyanet** (AlAdhan API with local caching), including a first-selection info modal. |
 | **Automatic Fallback** | For dates outside bundled Süleymaniye coverage, Süleymaniye mode automatically falls back to Diyanet times with a clear status indicator. |

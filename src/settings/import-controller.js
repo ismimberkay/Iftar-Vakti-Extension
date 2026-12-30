@@ -1,4 +1,5 @@
 import { getCitySlug } from "../cities.js";
+import { formatDateForLookup } from "../date-time.js";
 import { getItemsByPrefix, getManualTimings, setManualTimings } from "../storage.js";
 import { parseCSVRow, validateDate, validateTimings } from "../validation.js";
 
@@ -162,7 +163,7 @@ export async function buildExportPayload(city) {
 
 export async function exportManualCityJson(
     city,
-    todayStr = new Date().toISOString().slice(0, 10),
+    todayStr = formatDateForLookup(new Date()),
     { download = true } = {}
 ) {
     const payload = await buildExportPayload(city);
@@ -216,14 +217,18 @@ export function initImportController({ getActiveCity, onDataChanged }) {
     if (jsonBtn && jsonInput) {
         jsonBtn.addEventListener("click", () => jsonInput.click());
         jsonInput.addEventListener("change", () => {
-            if (jsonInput.files?.[0]) readFileAndPreview(jsonInput.files[0], "json");
+            const file = jsonInput.files?.[0];
+            jsonInput.value = "";
+            if (file) readFileAndPreview(file, "json");
         });
     }
 
     if (csvBtn && csvInput) {
         csvBtn.addEventListener("click", () => csvInput.click());
         csvInput.addEventListener("change", () => {
-            if (csvInput.files?.[0]) readFileAndPreview(csvInput.files[0], "csv");
+            const file = csvInput.files?.[0];
+            csvInput.value = "";
+            if (file) readFileAndPreview(file, "csv");
         });
     }
 

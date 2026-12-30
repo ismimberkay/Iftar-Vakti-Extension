@@ -162,7 +162,7 @@
       const none = getNextRamadanStartKey("2027-03-01", special);
       assert(none === null, `Gelecek Ramazan yokken null dönmeli, gelen: ${none}`);
       const cleared = formatDaysUntilRamadanBadge("2027-03-01", none);
-      assert(cleared.text === "" && cleared.title === "İftar Vakti", `cleared: ${JSON.stringify(cleared)}`);
+      assert(cleared.text === "" && cleared.title === "Hilal", `cleared: ${JSON.stringify(cleared)}`);
     });
 
     await runTest("F9: 2030 çift Ramazan (Ocak 2030 ve Aralık 2030 dönemleri ayrı seçilir)", async () => {

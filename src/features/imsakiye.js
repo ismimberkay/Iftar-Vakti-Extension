@@ -1,6 +1,12 @@
+import { getCitySlug } from "../cities.js";
 import { ISTANBUL_TZ, formatDateForLookup } from "../date-time.js";
 import { getDiyanetMonthDays } from "../providers/diyanet-provider.js";
-import { getSuleymaniyeHijriForDate, getSuleymaniyeYearDays } from "../providers/suleymaniye-provider.js";
+import {
+    getSuleymaniyeHijriForDate,
+    getSuleymaniyeYearDays,
+    normalizeSuleymaniyeDay,
+} from "../providers/suleymaniye-provider.js";
+import { getItemsByPrefix } from "../storage.js";
 import { getRamadanDateRange } from "./ramadan-counter.js";
 import { loadSpecialDaysData } from "./special-days.js";
 
@@ -48,6 +54,21 @@ export async function loadImsakiyeRows(calendar, city, now = new Date(), special
             for (const yr of years) {
                 const yrDays = await getSuleymaniyeYearDays(city, yr);
                 if (yrDays) Object.assign(merged, yrDays);
+            }
+            const prefix = `manual:suleymaniye:${getCitySlug(city)}:`;
+            const manualItems = await getItemsByPrefix(prefix);
+            for (const [storageKey, val] of Object.entries(manualItems)) {
+                if (!val || typeof val !== "object") continue;
+                const suffix = storageKey.slice(prefix.length);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(suffix)) {
+                    merged[suffix] = normalizeSuleymaniyeDay(val);
+                } else {
+                    for (const [dateKey, row] of Object.entries(val)) {
+                        if (row && typeof row === "object") {
+                            merged[dateKey] = normalizeSuleymaniyeDay(row);
+                        }
+                    }
+                }
             }
             if (ramadanRange.keys.some((k) => merged[k])) {
                 daysMap = merged;

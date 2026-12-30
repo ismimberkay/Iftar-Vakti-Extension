@@ -6,7 +6,7 @@ import {
     setPackagedCache,
 } from "../storage.js";
 
-function normalizeSuleymaniyeDay(t) {
+export function normalizeSuleymaniyeDay(t) {
     if (!t) return null;
     return {
         Seher: t.Seher ?? t.seher,
