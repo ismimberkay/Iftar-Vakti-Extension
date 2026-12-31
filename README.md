@@ -1,10 +1,10 @@
 # Hilal
 
-[![Version](https://img.shields.io/badge/Version-v2.1.0-blue)](https://github.com/ismimberkay/hilal/releases/latest)
-[![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)](#installation)
-[![Offline Data](https://img.shields.io/badge/S%C3%BCleymaniye-81%20Provinces%20(2026--2031)-2ea44f)](#data-sources)
-[![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)](#tests)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Version: v2.1.0](https://img.shields.io/badge/Version-v2.1.0-2563EB?style=flat-square)](https://github.com/ismimberkay/hilal/releases/latest)
+[![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square)](#installation)
+[![Offline Data](https://img.shields.io/badge/S%C3%BCleymaniye-81%20Provinces%20(2026--2031)-2ea44f?style=flat-square)](#data-sources)
+[![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen?style=flat-square)](#tests)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 
 <p align="center">
   <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
